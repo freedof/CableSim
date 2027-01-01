@@ -1,0 +1,7 @@
+{
+  "schema": 1, "id": "remesh-cable", "workflow_version": 1,
+  "mode": "draft",
+  "inputs": {"target": {"one_of": ["segments", "max_ds_m"]}},
+  "outputs": ["candidate", "bindings"],
+  "limits": {"steps": 1, "model_calls": 0, "new_runs": 0}
+}

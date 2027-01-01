@@ -1,0 +1,2 @@
+# Required by the authenticated workbench. Not used by the standalone C++ solver.
+PyMySQL[rsa]>=1.1.2,<2

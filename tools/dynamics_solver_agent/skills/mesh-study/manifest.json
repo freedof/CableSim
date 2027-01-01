@@ -1,0 +1,11 @@
+{
+  "schema": 1, "id": "mesh-study", "workflow_version": 1, "mode": "background",
+  "inputs": {
+    "base": {"type": "revision_ref"},
+    "sizes_m": {"type": "number_list", "unit": "m", "min_items": 2, "max_items": 3},
+    "budget": {"type": "integer", "min": 2, "max": 3},
+    "tolerance_N": {"type": "number", "min": 0, "unit": "N", "optional": true}
+  },
+  "outputs": ["batch_id", "analysis"],
+  "limits": {"steps": 3, "new_runs": 3, "model_calls": 0}
+}

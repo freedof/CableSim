@@ -1,0 +1,24 @@
+{
+  "model": {"element": "der-axial", "integrator": "imex-axial", "compression": "tension-only"},
+  "time": {"dt": 0.001, "t_end": 0.02},
+  "output": {"history_interval": 1},
+  "topology": {"kind": "fixed-length"},
+  "boundary": {"kind": "fixed", "tow_point": {"position": [0, 0, 0], "motion": {"kind": "fixed"}}},
+  "geometry": {
+    "line_length": 3, "ds": 2.1,
+    "initial": {
+      "kind": "polyline",
+      "positions": [[0, 0, 0], [1.01, 0, 0], [3.02, 0, 0]],
+      "rest_mode": "specified", "rest_lengths": [1, 2]
+    }
+  },
+  "line": {
+    "EA": 1000, "EI": 0, "mass_per_length": 1, "diameter": 0.05,
+    "wet_weight_per_length": 0, "damping_per_length": 0,
+    "added_mass_enabled": false, "Cd_n": 0, "Cd_t": 0,
+    "materials": [{"name": "A"}, {"name": "B", "EA": 2000, "mass_per_length": 3}],
+    "sections": [{"end": 1, "material": "A"}, {"end": 3, "material": "B"}]
+  },
+  "environment": {"water": {"rho": 1025, "current": {"kind": "still", "velocity": [0, 0, 0]}}},
+  "loads": {"nodal_forces": [{"node": 2, "force": [10, 0, 0]}]}
+}

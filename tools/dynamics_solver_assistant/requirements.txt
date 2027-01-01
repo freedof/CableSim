@@ -1,0 +1,4 @@
+# Install in the same Python 3.13 environment as the workbench.
+mcp==1.30.0
+pywin32==312; sys_platform == "win32"
+-r ../dynamics_solver_backend/requirements-mysql.txt

@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "time": {
+    "dt": 0.005,
+    "t_end": 120.0,
+    "history_interval": 200
+  },
+  "model": {
+    "element": "der-axial-bending",
+    "integrator": "imex-axial",
+    "compression": "linear"
+  },
+  "geometry": {
+    "line_length": 10.0,
+    "ds": 0.25,
+    "initial": {
+      "kind": "horizontal-x"
+    }
+  },
+  "boundary": {
+    "kind": "fixed",
+    "tow_point": {
+      "position": [0, 0, 0],
+      "motion": {
+        "kind": "fixed"
+      }
+    }
+  },
+  "environment": {
+    "water": {
+      "rho": 1025.0,
+      "current": {
+        "kind": "constant",
+        "velocity": [0.5, 0, 0]
+      }
+    },
+    "seabed": {
+      "enabled": false
+    }
+  },
+  "line": {
+    "mass_per_length": 1.0,
+    "wet_weight_per_length": 1.0,
+    "diameter": 0.05,
+    "EA": 100000.0,
+    "EI": 0.05,
+    "Cd_n": 1.2,
+    "Cd_t": 0.05,
+    "damping_per_length": 8.0
+  },
+  "loads": {
+    "nodal_forces": [
+      {
+        "node": 40,
+        "force": [0, 0, -5],
+        "time_function": {
+          "kind": "ramp",
+          "t0": 0,
+          "t1": 20,
+          "start_scale": 0,
+          "end_scale": 1
+        }
+      }
+    ],
+    "distributed_forces": [
+      {
+        "s0": 4.5,
+        "s1": 5.5,
+        "force_per_length": [0, 0, 2],
+        "time_function": {
+          "kind": "sinusoidal",
+          "offset": 1,
+          "amplitude": 0.25,
+          "frequency_hz": 0.02,
+          "phase": 0
+        }
+      }
+    ],
+    "spring_dampers": []
+  },
+  "output": {
+    "directory": "work/dynamics_solver_cpp/run_7b_config_equivalence/time_varying_load_config"
+  }
+}

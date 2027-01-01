@@ -1,0 +1,63 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+	log default {
+		level ERROR
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				resp_headers delete
+			}
+		}
+	}
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 60s
+			idle 90s
+		}
+	}
+}
+
+(https) {
+	bind {$WORKBENCH_HTTPS_BIND:127.0.0.1}
+	tls "{$WORKBENCH_CERT}" "{$WORKBENCH_KEY}"
+}
+
+(local-http) {
+	bind 127.0.0.1
+}
+
+{$WORKBENCH_PUBLIC_ORIGIN} {
+	import {$WORKBENCH_TRANSPORT:https}
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Cache-Control no-store
+	}
+
+	# Keep one short-lived model conversation on the same authority regardless
+	# of API rotation. Do not retry model submissions.
+	handle /api/v2/agent/* {
+		reverse_proxy 127.0.0.1:{$WORKBENCH_AGENT_PORT:8813}
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:{$WORKBENCH_API_A:8811} 127.0.0.1:{$WORKBENCH_API_B:8812} {
+			lb_policy round_robin
+			lb_try_duration 2s
+			lb_retry_match {
+				method GET
+			}
+			fail_duration 3s
+		}
+	}
+	@browser path / /index.html /styles.css /*.js /dynamics_solver_contracts/*.js /LICENSE.txt /NOTICE.txt /THIRD_PARTY_NOTICES.txt
+	handle @browser {
+		root * "{$WORKBENCH_STATIC_ROOT}"
+		file_server
+	}
+	respond 404
+}

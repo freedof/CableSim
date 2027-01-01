@@ -1,0 +1,22 @@
+{
+  "time": {"dt": 0.0005, "t_end": 6},
+  "geometry": {"line_length": 3, "ds": 0.5, "initial": {"kind": "vertical-down"}},
+  "model": {"element": "der-axial", "integrator": "imex-axial"},
+  "environment": {
+    "water": {"rho": 1025, "current": {"kind": "constant", "velocity": [0, 0, 0]}},
+    "seabed": {"enabled": true, "z": -3.04}
+  },
+  "contact": {"normal": {"stiffness": 4000, "damping": 15}, "friction": {"enabled": false}},
+  "line": {"mass_per_length": 0.5, "wet_weight_per_length": 1, "diameter": 0.02,
+           "EA": 10000, "EI": 0, "Cd_n": 1.2, "Cd_t": 0.05,
+           "added_mass_enabled": true, "Ca_n": 1, "Ca_t": 0.25, "damping_per_length": 1},
+  "topology": {"kind": "payout-retrieval", "payout_retrieval": {
+    "initial_first_edge_length": 0.5, "min_first_edge_length": 0.05,
+    "material_transport_enabled": true, "bidirectional_transport_enabled": true,
+    "event_substepping_enabled": true, "water_collinear_events_enabled": true,
+    "release_split_policy": "equal-tension", "retrieval_merge_policy": "direct-2deg",
+    "speed": 0.04, "speed_time_function": {"kind": "piecewise-linear",
+      "points": [[0,0],[0.5,0],[1,1],[2,1],[2.5,0],[3.5,0],[4,-1],[5,-1],[5.5,0],[6,0]]}
+  }},
+  "output": {"history_interval": 10}
+}

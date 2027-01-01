@@ -1,0 +1,50 @@
+{
+  "7b.current": {
+    "version": 1,
+    "digest": "48905f019d4a1887ae498e6b525093430c5e9ce7f38aa86b76ff6104290784fa",
+    "frames": 11,
+    "peak_N": 5.98462,
+    "peak_s": 20,
+    "final_N": 5.98462
+  },
+  "7b.flat": {
+    "version": 1,
+    "digest": "d5f296e9d05eb132b69d21bff03e9d1a6b400d4d8f9f6c7ca982c066d06faaae",
+    "frames": 31,
+    "peak_N": 4.10161,
+    "peak_s": 30,
+    "final_N": 4.10161
+  },
+  "7b.loads": {
+    "version": 1,
+    "digest": "ceafc5e1e041b63f71ef92b3c6446e191f0e230de8a24e35b138041112cce937",
+    "frames": 121,
+    "peak_N": 16.3791,
+    "peak_s": 89,
+    "final_N": 16.2263
+  },
+  "f02.uniform-current.hold-3": {
+    "version": 1,
+    "digest": "95f91921bb17ac114829e65b84207ee69a41c83e46e6e4d8335e7d395301e648",
+    "frames": 4504,
+    "peak_N": 33.2187,
+    "peak_s": 35.5025,
+    "final_N": 26.1405
+  },
+  "f05.heave": {
+    "version": 1,
+    "digest": "dbe3e170d5e03dd4a1675afe7a318a981f424a0b459d88969b978af4a1fd2037",
+    "frames": 4504,
+    "peak_N": 33.1656,
+    "peak_s": 35.5025,
+    "final_N": 26.1661
+  },
+  "7b.slope": {
+    "version": 1,
+    "digest": "26a581397994072cc6b256ae0cc14c7e335caf7a69399f90e41cd5707f805089",
+    "frames": 31,
+    "peak_N": 6.61474,
+    "peak_s": 30,
+    "final_N": 6.61474
+  }
+}

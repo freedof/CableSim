@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "review-mesh",
+  "workflow_version": 1,
+  "steps": [
+    {
+      "id": "compare",
+      "operation": "evidence.review_mesh",
+      "operation_version": 1,
+      "bind": {
+        "runs": "input.runs",
+        "time_s": "input.time_s",
+        "quantity": "input.quantity",
+        "tolerance": "input.tolerance"
+      }
+    }
+  ],
+  "return": {"facts": "compare.facts", "digest": "compare.digest"}
+}

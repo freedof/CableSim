@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F08-5 · 导缆口网格与贴床反力</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#16282b;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;background:white}
+main{max-width:1010px;margin:auto;padding:36px 30px 60px}header,section{border-bottom:1px solid #cbd6d4;padding:0 0 24px;margin:0 0 24px}
+h1{font-size:32px;line-height:1.3;margin:5px 0 10px}h2{font-size:21px;margin:0 0 9px}h3{font-size:16px;margin:14px 0 2px}p{margin:5px 0 12px}
+small,.note{color:#506467}header small{font-weight:650;color:#167267}.key{font-weight:650;color:#075e59}
+.controls,.legend{display:flex;align-items:center;gap:9px 20px;flex-wrap:wrap}.legend{font-size:14px}.legend span:before{content:"";display:inline-block;width:20px;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+label{font-weight:600;font-size:14px}select{font:inherit;color:inherit;background:#fff;border:1px solid #9cadad;padding:4px 6px;border-radius:4px}
+.plot{display:block;width:100%;height:285px}.mesh{height:150px}.shape{height:320px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:25px}.cols>*{min-width:0}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid #dde5e4;white-space:nowrap}th{color:#455d60}th:first-child,td:first-child{text-align:left}
+svg text{font-family:inherit;font-size:12px;fill:#42585b}svg .axisunit{font-weight:600}footer{font-size:14px;color:#506467}
+@media(max-width:680px){main{padding:20px 14px 40px}h1{font-size:26px}.cols{grid-template-columns:1fr;gap:5px}.plot{height:258px}.mesh{height:150px}.shape{height:282px}}
+</style><main>
+<header><small>F08-5 / 收缆 · 空间离散对照</small><h1>导缆口加密后，贴床反力怎么变？</h1>
+<p>同一根 3 m 湿缆，22 s 放一个节点，24 s 收回。只加密初始靠口的 0.50 m；其余 2.50 m 的单元、加载材料与海床不变。</p>
+<p class="key" id="finding"></p></header>
+<section><h2>01　合边引起的摩擦力差</h2><p>每种颜色是一档网格。每条曲线都是同一材料点上「合边」与「暂不合边」两支床面摩擦力的矢量差取模，不是摩擦力本身。0 ms 对应回收瞬间，回收前两支共用同一段历史。</p>
+<div class="controls"><label>贴床材料点 <select id="point"><option value="5">ID 5 · 距自由端 0.5 m</option><option value="6">ID 6 · 自由端</option></select></label><div class="legend" id="grids"></div></div>
+<svg id="delta" class="plot" role="img" aria-label="三种入口网格下的摩擦力差时间曲线"></svg><small>圆点：全步峰值；ID 5 紫色水平虚线：0.03 N 筛查值。曲线在合边后每 0.1 ms 取样，实际计算步长为 2 µs。自由端采用 µN 刻度。</small></section>
+<section><h2>02　同一网格的两支解</h2><div class="controls"><label>入口单元 <select id="grid"><option value="0.5">0.50 m</option><option value="0.25">0.25 m</option><option value="0.125">0.125 m</option></select></label>
+<div class="legend"><span style="--ink:#b33e36">立即合边</span><span style="--ink:#2467a3">暂不合边（虚线）</span></div></div>
+<svg id="forces" class="plot" role="img" aria-label="所选材料点两支解各自的水平摩擦力"></svg><small>这里显示有正负号的水平 x 分量。两支共同继续收回 4 mm；暂不合边组仅为短时数值对照，不是真值。</small>
+<div class="cols"><div><h3>整缆侧视图</h3><label>帧 <select id="frame"><option value="before">24 s · 合边前</option><option value="after">24 s · 合边后</option><option value="merged_end">24.1 s · 合边支</option><option value="held_end">24.1 s · 未合边支</option><option value="initial">0 s · 水平初始</option></select></label>
+<svg id="shape" class="plot shape" role="img" aria-label="实测缆形的等比例 x-z 投影"></svg></div>
+<div><h3>导缆口网格 · 24 s</h3><p class="note">按距缆口的参考弧长展开，非缆形的放大图。红圈为回收的节点。</p>
+<svg id="mesh" class="plot mesh" role="img" aria-label="合边前后缆口附近材料节点"></svg><p id="lengths"></p></div></div></section>
+<section><h2>03　数值复核</h2><div class="tablewrap"><table><thead><tr><th>靠口网格</th><th>ID 5 峰值 · 4 µs</th><th>ID 5 峰值 · 2 µs</th><th>峰时 · 2 µs</th><th>ID 6 峰值 · 2 µs</th><th>合边前折角</th></tr></thead><tbody id="table"></tbody></table></div>
+<p class="note">0.03 N 是本例 ID 5 的筛查值，不是工程标准。每档从相同物理初态独立下沉，网格不同，24 s 时的几何和预载并非逐点相同；每档内部的两支则来自同一次事件。不能据此指定通用网格尺寸或判断哪支更接近实缆。</p></section>
+<footer>静水 · 平床 z = −2.1 m · 湿重 1 N/m · 静/动摩擦系数 0.6/0.4。输入：adjacent_stick_events.json；数据：同目录 summary.csv、shapes.csv 和 traces.csv。验证程序给定初始局部网格，未启用生产配置的自动网格维护。</footer></main>
+<script>
+const D=__RESULTS__, hs=['0.5','0.25','0.125'], colors=['#2467a3','#ac5820','#098478'], red='#b33e36', blue=colors[0], ns='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector('#'+s), row=(h,id,dt=2)=>D[h].summary.find(r=>r.id===id&&r.dt_us===dt);
+const percent=100*(1-row(hs[2],5).peak_N/row(hs[0],5).peak_N);
+$('finding').textContent='靠口侧贴床点 ID 5 的峰值从 '+row(hs[0],5).peak_N.toFixed(5)+' N 降至 '+row(hs[2],5).peak_N.toFixed(5)+' N，下降 '+percent.toFixed(1)+'%。两点在观察窗内均保持粘着。';
+$('grids').innerHTML=hs.map((h,i)=>'<span style="--ink:'+colors[i]+'">'+h+' m</span>').join('');
+$('table').innerHTML=hs.map(h=>{const a=row(h,5);return '<tr>'+[h+' m',row(h,5,4).peak_N.toFixed(6)+' N',a.peak_N.toFixed(6)+' N',a.peak_ms.toFixed(3)+' ms',(row(h,6).peak_N*1e6).toFixed(3)+' µN',a.turn_deg.toFixed(3)+'°'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'}).join('');
+function el(svg,kind,attr,label){const e=document.createElementNS(ns,kind);for(const [k,v] of Object.entries(attr))e.setAttribute(k,v);if(label!==undefined)e.textContent=label;svg.appendChild(e);return e}
+function path(s,points,c,w=2,dash=''){return el(s,'polyline',{points:points.map(p=>p.map(x=>x.toFixed(2)).join(',')).join(' '),fill:'none',stroke:c,'stroke-width':w,'stroke-dasharray':dash})}
+const txt=(s,x,y,t,anchor='start')=>el(s,'text',{x,y,'text-anchor':anchor},t);
+const dot=(s,x,y,c,r=3)=>el(s,'circle',{cx:x,cy:y,r,fill:c});
+function clear(id){const s=$(id);s.replaceChildren();return [s,s.clientWidth,s.clientHeight]}
+function chart(id,lines,unit,markers=[],screen=false){
+ const [s,w,h]=clear(id),l=60,r=w-12,top=30,b=h-44,x=t=>l+(t+25)/125*(r-l);
+ let low=screen?0:Infinity,high=screen ? .03 : -Infinity;
+ for(const line of lines)for(const p of line.xy){low=Math.min(low,p[1]);high=Math.max(high,p[1])}
+ const pad=(high-low)*.09||.001; low=low>=0&&low<pad?0:low-pad;high+=pad;
+ const y=v=>b-(v-low)/(high-low)*(b-top);
+ for(let i=0;i<5;i++){const v=low+(high-low)*i/4;path(s,[[l,y(v)],[r,y(v)]],'#dae2e2',1);txt(s,l-6,y(v)+4,Number(v.toPrecision(3)),'end')}
+ for(const t of [-25,0,25,50,75,100])txt(s,x(t),b+17,t,t===100?'end':'middle');
+ path(s,[[x(0),top],[x(0),b]],'#708480',1,'4 3');txt(s,l,16,unit);txt(s,(l+r)/2,h-4,'相对 24 s 回收时刻 / ms','middle');
+ if(screen)path(s,[[l,y(.03)],[r,y(.03)]],'#836581',1,'5 4');
+ lines.forEach(o=>path(s,o.xy.map(p=>[x(p[0]),y(p[1])]),o.c,o.w||2,o.dash||''));markers.forEach(p=>dot(s,x(p[0]),y(p[1]),p[2],3.6));
+}
+function draw(){
+ const h=$('grid').value,id=+$('point').value,f=$('frame').value,k=id===5?1:1e6;
+ chart('delta',hs.map((v,i)=>({c:colors[i],xy:D[v].lines[id].map(p=>[p[0],p[3]*k])})),id===5?'摩擦力差 / N':'摩擦力差 / µN',hs.map((v,i)=>[row(v,id).peak_ms,row(v,id).peak_N*k,colors[i]]),id===5);
+ const rows=D[h].lines[id];
+ chart('forces',[{c:red,xy:rows.map(p=>[p[0],p[1]])},{c:blue,dash:'6 4',xy:rows.map(p=>[p[0],p[2]])}],'ID '+id+' · 摩擦力 Fx / N');
+ const [s,w,ht]=clear('shape'),pts=D[h].frames[f],xmax=f==='initial'?3.16:1.63, zmin=-2.34,zmax=.21;
+ const sc=Math.min((w-48)/(xmax+.14),(ht-42)/(zmax-zmin)),x=v=>(w-(xmax+.14)*sc)/2+(v+.14)*sc,y=z=>18+(zmax-z)*sc;
+ path(s,[[x(-.14),y(-2.1)],[x(xmax),y(-2.1)]],'#867966',2);txt(s,x(-.12),y(-2.1)+18,'海床 −2.1 m');
+ path(s,pts.map(p=>[x(p[2]-1),y(p[3])]),'#344b55',2);
+ pts.forEach(p=>{const X=x(p[2]-1),Y=y(p[3]);dot(s,X,Y,p[0]===id?red:'#344b55',p[0]===id?5:2.8);
+ if(p[0]===5||p[0]===6)txt(s,X,Y-8,'ID '+p[0],'middle')});txt(s,x(0),y(0)-9,'缆口');txt(s,w/2,ht-3,'水平 x / 高程 z，等比例投影','middle');
+ const [m,mw]=clear('mesh'),mx=v=>51+v/.6*(mw-72);
+ ['before','after'].forEach((f,j)=>{const Y=37+j*42;txt(m,3,Y+4,j?'合后':'合前');path(m,[[mx(0),Y],[mx(.60),Y]],'#78938d',1.7);
+ D[h].frames[f].filter(p=>p[1]<=.600001).forEach(p=>{dot(m,mx(p[1]),Y,'#167d72',3.8);if(!j&&Math.abs(p[1]-.05)<1e-7)el(m,'circle',{cx:mx(p[1]),cy:Y,r:7,fill:'none',stroke:red,'stroke-width':2})})});
+ for(const v of [0,.15,.3,.45,.6]) txt(m,mx(v),114,String(v),'middle');txt(m,mw/2,143,'距缆口的参考弧长 / m','middle');
+ $('lengths').textContent='本档合并的是 0.050 m 和 '+h+' m 两条边。合并前的转角为 '+row(h,5).turn_deg.toFixed(3)+'°。';
+}
+['grid','point','frame'].forEach(n=>$(n).addEventListener('change',draw));new ResizeObserver(draw).observe(document.querySelector('main'));draw();
+</script></html>

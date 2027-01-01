@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>freedof CableSim · 工程工作台</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body inert>
+    <header>
+      <div class="brand" translate="no" title="freedof CableSim">
+        <svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="8" fill="#21453f" />
+          <path d="M6 22 Q13 27 20 23 T33 21 M5 27 Q13 32 20 28 T32 26" stroke="var(--accent)" stroke-width="1.6" />
+          <path d="M6 10 Q16 35 29 7" stroke="#fff" stroke-width="2.3" />
+          <circle cx="6" cy="10" r="2.6" fill="#fff" />
+          <circle cx="29" cy="7" r="2.6" fill="#fff" />
+        </svg>
+        <span class="wordmark" translate="no"><span>freedof</span> CableSim</span>
+      </div>
+      <button data-do="projects" id="project">
+        <i data-lucide="FolderOpen"></i>
+        <span class="projectLabel"><span id="title"></span><small id="projectAccount" class="ellipsis"></small></span>
+        <i data-lucide="ChevronDown"></i>
+      </button>
+      <div id="mode" class="switch">
+        <button data-do="build"><i data-lucide="Box"></i>建模</button
+        ><button data-do="results"><i data-lucide="Activity"></i>结果</button>
+      </div>
+      <div id="tools">
+        <button data-do="undo" title="撤销"><i data-lucide="Undo2"></i></button
+        ><button data-do="redo" title="重做"><i data-lucide="Redo2"></i></button> <b></b
+        ><button data-do="import" title="导入 JSON 或 ZIP"><i data-lucide="Upload"></i></button>
+        <button data-do="export" title="导出输入"><i data-lucide="Download"></i></button>
+        <button data-do="history" title="版本与运行记录"><i data-lucide="History"></i></button>
+      </div>
+      <button id="assistantToggle" title="智能助手" aria-label="智能助手" aria-controls="agentBody" aria-expanded="false" hidden>
+        <i data-lucide="Bot"></i><span>智能助手</span>
+      </button>
+      <button class="border" data-do="save" title="保存版本">
+        <i data-lucide="Save"></i><span>保存版本</span>
+      </button>
+      <button class="border" data-do="batch" id="batchOpen" title="批量算例与参数扫描" aria-label="批量算例与参数扫描">
+        <i data-lucide="Layers"></i><span>批量计算</span>
+      </button>
+      <button class="primary" id="mockRun" data-do="run">
+        <i data-lucide="Play"></i><span>运行计算</span>
+      </button>
+    </header>
+    <div class="mobile">
+      <button data-do="left"><i data-lucide="PanelLeft"></i>工程树</button
+      ><button data-do="projects" id="mobileTitle"></button
+      ><button data-do="right">属性<i data-lucide="PanelRight"></i></button>
+    </div>
+    <main>
+      <aside id="left">
+        <div class="bar">
+          <button id="treeToggle" aria-controls="tree" title="展开工程树"><i data-lucide="PanelLeft"></i></button>
+          <span>工程树</span>
+          <button title="新建工况" data-do="new"><i data-lucide="Plus"></i></button>
+        </div>
+        <nav id="tree" aria-label="工程树"></nav>
+        <div class="tail">
+          <button data-do="tasks" id="taskOpen" title="任务中心" data-short="任务" hidden>
+            <i data-lucide="List"></i><span>任务中心</span>
+          </button>
+          <button data-do="commands" title="操作指令" data-short="指令">
+            <i data-lucide="Terminal"></i><span>操作指令</span>
+          </button>
+          <button data-do="history" title="版本与运行记录" data-short="历史">
+            <i data-lucide="History"></i><span>版本与运行记录</span>
+          </button>
+          <button data-do="json" title="输入配置" data-short="输入">
+            <i data-lucide="CodeXml"></i><span>输入配置</span>
+          </button>
+        </div>
+      </aside>
+      <section>
+        <div id="viewport" class="dark">
+          <div id="resultTools" hidden>
+            <label class="cloudChoice"><span>云图</span><select id="cloudField" aria-label="云图物理量"></select></label>
+            <div id="cloudLegend">
+              <span id="cloudMin"></span><span id="cloudRamp"></span><span id="cloudMax"></span>
+            </div>
+            <select id="cloudScope" title="色标范围" aria-label="色标范围">
+              <option value="run">全程色标</option>
+              <option value="frame">本帧色标</option>
+              <option value="fixed" hidden>固定色标</option>
+              <option value="edit">自定义范围…</option>
+            </select>
+            <select id="pickMode" aria-label="检查对象" title="检查对象">
+              <option value="auto">自动拾取</option>
+              <option value="node">选择节点</option>
+              <option value="edge">选择单元</option>
+            </select>
+          </div>
+          <div id="compareTools" hidden></div>
+          <div id="pickReadout" hidden></div>
+          <div id="sceneArea">
+          <canvas id="scene" aria-label="三维缆形"></canvas>
+          <div id="sceneStart" hidden></div>
+          <div id="sceneMetaLines"></div>
+          <div id="lineKey" hidden>
+            <button data-do="lineSource" aria-pressed="true" title="显示或隐藏导入的原始折线">原始线</button>
+            <button data-do="lineMesh" aria-pressed="true" title="显示或隐藏重采样的节点和单元">网格</button>
+          </div>
+          <div id="marineKey">
+            <span id="shipKey" hidden title="平台规定运动；示意尺寸不用于吃水或碰撞判断">示意船体</span>
+            <span id="waterKey" hidden title="零高程参考面，不代表求解器处理了出入水">水面参考 Z=0</span>
+            <span id="bedKey" hidden></span>
+            <div id="flow" hidden><i data-lucide="Wind"></i><span></span></div>
+          </div>
+          <div id="portWarning" role="status" hidden></div>
+          <div id="pointLabel" hidden></div>
+          <div class="views">
+            <select id="angle" title="视图方向">
+              <option value="iso">等轴视图</option>
+              <option value="xz">正视图</option>
+              <option value="xy">俯视图</option>
+              <option value="custom" hidden>自由视图</option></select
+            ><button data-do="theme" title="切换深浅背景" aria-label="切换深浅背景">
+              <i data-lucide="Contrast"></i></button
+            ><button data-do="grid" title="网格"><i data-lucide="Grid3x3"></i></button
+            ><button id="layerToggle" title="显示图层" aria-label="显示图层" aria-controls="sceneLayers" aria-expanded="false"><i data-lucide="Layers"></i></button
+            ><button data-do="fit" title="适配视窗"><i data-lucide="Scan"></i></button
+            ><button data-do="full" title="展开或还原"><i data-lucide="Maximize"></i></button>
+          </div>
+          <div id="sceneLayers" hidden>
+            <label><input type="checkbox" value="nodes" checked />节点与分界</label>
+            <label><input type="checkbox" value="labels" checked />端点与边界</label>
+            <label><input type="checkbox" value="flow" checked />来流方向</label>
+            <label><input type="checkbox" value="loads" checked />外载荷与锚点</label>
+            <label><input type="checkbox" value="ship" checked />示意船体与安装偏移</label>
+            <div id="vesselOptions" hidden>
+              <label>船型
+                <select id="vesselType">
+                  <option value="survey">海洋调查船</option>
+                  <option value="submarine">潜艇</option>
+                </select>
+              </label>
+              <label><input type="checkbox" value="wireframe" />线框显示</label>
+            </div>
+            <label><input type="checkbox" value="surface" checked />水面参考 Z=0</label>
+            <label><input type="checkbox" value="floor" checked />海床与高程</label>
+          </div>
+          <div class="zoom">
+            <button id="follow" title="跟随导缆口" aria-label="跟随导缆口" aria-pressed="false"><i data-lucide="CircleDot"></i></button>
+            <button data-do="in" title="放大"><i data-lucide="Plus"></i></button
+            ><button data-do="out" title="缩小"><i data-lucide="Minus"></i></button>
+          </div>
+          <div id="scale"></div>
+          </div>
+        </div>
+        <div id="loadPreview" hidden>
+          <label for="loadSeek" title="只改变载荷倍率，作用位置按初始构型显示">载荷预览</label>
+          <input id="loadSeek" type="range" min="0" step="any" value="0" />
+          <input id="loadTime" aria-label="载荷时刻（秒）" type="number" min="0" step="any" value="0" /><span>s</span>
+          <select id="previewSeries" aria-label="时序曲线" title="时序曲线"></select>
+        </div>
+        <div id="playback" hidden>
+          <button data-do="play" title="播放或暂停"></button
+          ><input id="seek" type="range" aria-label="回放帧" min="0" value="0" /><select id="rate" aria-label="播放速度">
+            <option>0.5</option>
+            <option selected>1</option>
+            <option>2</option>
+            <option>5</option>
+            <option>10</option></select
+          >×<span id="frameReadout"></span>
+          <span id="seekStatus" role="status" hidden><span>加载中</span> <span id="seekTarget"></span></span>
+        </div>
+        <div id="runMonitor" hidden>
+          <div class="runTrack">
+            <div class="runNumbers">
+              <strong id="runState" role="status"></strong>
+              <span id="runTime"></span>
+              <b id="runPercent"></b>
+            </div>
+            <progress id="runProgress" aria-label="求解进度" max="1"></progress>
+            <div class="runNumbers runDetail"><span id="runStep"></span><span id="runElapsed"></span></div>
+          </div>
+          <button id="cancelRun" data-do="cancelRun"><i data-lucide="Square"></i>中止计算</button>
+        </div>
+        <div class="dock">
+          <div id="resize" role="separator" tabindex="0" aria-label="调整曲线高度" title="调整曲线高度"></div>
+          <div id="tabs"></div>
+          <div id="content"></div>
+        </div>
+      </section>
+      <aside id="right">
+        <div class="bar">
+          <span id="propTitle"></span
+          ><button data-do="json" title="查看输入 JSON"><i data-lucide="FileJson"></i></button>
+        </div>
+        <div id="props"></div>
+      </aside>
+      <aside id="agentBody" aria-label="智能助手" hidden>
+        <div id="agentResize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="助手宽度" title="调整助手宽度"></div>
+        <div class="bar">
+          <i data-lucide="Bot"></i><span>智能助手</span>
+          <button id="agentNew" title="新建会话"><i data-lucide="Plus"></i></button>
+          <button id="agentMemory" title="会话与记忆" hidden><i data-lucide="Archive"></i></button>
+          <button id="agentPlans" title="我的后台计划" aria-label="我的后台计划" hidden><i data-lucide="List"></i></button>
+          <button id="agentRefresh" title="刷新模型配置"><i data-lucide="RefreshCw"></i></button>
+          <button id="agentSettings" title="模型配置"><i data-lucide="Settings2"></i></button>
+          <button id="ocModelSettings" hidden title="我的模型" aria-label="我的模型"><i data-lucide="Settings2"></i></button>
+          <button id="agentClose" title="收起助手"><i data-lucide="X"></i></button>
+        </div>
+        <section id="openCodePanel" aria-label="智能助手对话" hidden>
+          <div id="ocFocus" hidden><span id="ocPage"></span><span id="ocReading" hidden></span><span id="ocTaskLabel" hidden></span></div>
+          <div id="ocTarget" class="agentLine">
+            <span id="ocName">独立对话 · 未选定工程</span>
+            <button id="ocOpen" class="border" hidden>打开工况</button>
+            <button id="ocTask" hidden title="关联计算任务" aria-label="关联计算任务"><i data-lucide="Activity"></i></button>
+            <button id="ocTaskDetach" hidden title="解除任务关联" aria-label="解除任务关联"><i data-lucide="X"></i></button>
+            <button id="ocHistory" hidden title="最近工作" aria-label="最近工作" aria-expanded="false"><i data-lucide="History"></i></button>
+            <button id="ocNew" title="结束当前对话并新建" aria-label="新建对话"><i data-lucide="Plus"></i></button>
+          </div>
+          <div id="ocRecent" hidden>
+            <select id="ocRecords" aria-label="选择工作记录"></select>
+            <button id="ocResume" class="border">继续工作</button>
+            <button id="ocForget" title="移除此条工作记录，不删除工程和结果" aria-label="移除此条工作记录"><i data-lucide="Trash2"></i></button>
+            <small id="ocRecordDetail"></small>
+          </div>
+          <div id="ocLog" role="log" aria-label="智能助手消息"></div>
+          <details id="ocGuide" hidden open>
+            <summary></summary>
+            <div id="ocBuffer" hidden></div>
+            <form id="ocStep"></form>
+          </details>
+          <div class="agentCompose">
+            <div id="ocReview" hidden>
+              <strong id="ocTitle"></strong>
+              <div id="ocExpired" class="failed" hidden>页面对象已变化，请取消这次操作，再针对当前页面重新发起。</div>
+              <div id="ocReviewBody">
+                <label id="ocChoose" hidden>选择本地文件<input type="file" id="ocFile"></label>
+                <div id="ocPreview"></div>
+                <div id="ocCurve" hidden></div>
+                <details id="ocInspect"><summary>核对完整提议</summary><pre id="ocDetails"></pre></details>
+              </div>
+              <div class="agentLine"><button class="border" id="ocReject">取消</button><button class="primary" id="ocApprove">确认</button></div>
+            </div>
+            <div id="ocEditor" class="agentEditor">
+              <textarea id="ocInput" aria-label="智能助手消息" placeholder="询问当前参数、选中对象，或描述建模需求…" maxlength="2000"></textarea>
+              <div class="agentLine agentTools">
+                <span id="ocStatus" role="status"></span>
+                <button id="ocRecover" class="border" hidden title="仅查询上次请求，不重新执行"><i data-lucide="RefreshCw"></i>核对回执</button>
+                <button class="primary" id="ocSend" title="发送给智能助手" aria-label="发送给智能助手"><i data-lucide="Send"></i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div id="agentThreadBar">
+          <button id="threadToggle" title="切换会话" aria-controls="threadPanel" aria-expanded="false">
+            <i data-lucide="History"></i><span id="threadTitle" class="ellipsis">新会话</span><i data-lucide="ChevronDown"></i>
+          </button>
+          <button id="agentTasks" hidden title="从任务中心恢复计算进度"><i data-lucide="Activity"></i>恢复任务</button>
+          <div id="threadPanel" hidden>
+            <div class="agentLine"><strong>本页会话</strong><small id="threadCount"></small></div>
+            <input id="threadFilter" type="search" placeholder="搜索会话" aria-label="搜索会话">
+            <div id="threadList"></div>
+            <button id="threadSaved" hidden><i data-lucide="Archive"></i>已保存的摘要</button>
+          </div>
+        </div>
+        <section id="agentRecovered" aria-label="已恢复的任务" hidden>
+          <div class="agentLine">
+            <strong id="recoveryTitle" class="ellipsis"></strong>
+            <button id="recoveryManage" aria-label="任务操作模式" aria-pressed="false" title="切换到任务操作模式" hidden><i data-lucide="SlidersHorizontal"></i></button>
+            <button id="recoveryTrack" title="保存任务摘要" hidden><i data-lucide="Bookmark"></i></button>
+            <button id="recoveryDetail" title="查看原任务"><i data-lucide="ArrowUpRight"></i></button>
+            <button id="recoveryRefresh" title="刷新进度"><i data-lucide="RefreshCw"></i></button>
+            <button id="recoveryClose" title="退出任务问答"><i data-lucide="X"></i></button>
+          </div>
+          <div id="recoverySteps"></div>
+          <div id="recoveryNext" role="status"></div>
+          <div id="recoveryRetry" hidden>
+            <button class="border" id="declineRetry">不重试</button>
+            <button class="border" id="approveRetry"><i data-lucide="RotateCcw"></i>额外重试一次</button>
+          </div>
+          <details id="recoveryTrace" hidden><summary>执行时间线</summary>
+            <div id="recoveryBasis"></div><ol></ol><small></small>
+          </details>
+        </section>
+        <details id="agentResultCheck" hidden>
+          <summary></summary><div></div>
+        </details>
+        <div id="agentLog" tabindex="0" aria-label="本次对话与操作记录">
+          <div id="agentIntro">
+            <div class="agentEmblem"><i data-lucide="Cable"></i></div>
+            <h3>从当前工况开始</h3>
+          </div>
+          <div id="agentWelcome">
+            <p id="agentHint"></p>
+            <div class="welcomeActions">
+              <button id="agentConnect" class="primary"><i data-lucide="Settings2"></i>配置模型</button>
+              <button id="agentLibrary" class="border" hidden><i data-lucide="FolderOpen"></i>浏览算例与理论</button>
+            </div>
+          </div>
+          <div id="agentExamples" hidden>
+            <button><i data-lucide="CheckCircle"></i>检查当前工况<i data-lucide="ArrowUpRight"></i></button>
+            <button><i data-lucide="Wind"></i>把来流改为 X 方向 0.5 m/s<i data-lucide="ArrowUpRight"></i></button>
+            <button><i data-lucide="Activity"></i>求解并查看缆口张力峰值<i data-lucide="ArrowUpRight"></i></button>
+          </div>
+          <div id="agentHistory"></div>
+          <div id="agentRequest" class="userTurn" hidden></div>
+          <div class="assistantByline"><i data-lucide="Bot"></i>工程助手<time id="agentTime"></time></div>
+          <div id="agentTrace"></div>
+          <div id="agentEvidence"></div>
+          <div id="agentSteps"></div>
+          <div id="agentLivePlan" hidden></div>
+          <div id="agentAnswer" hidden></div>
+          <button type="button" class="border" id="agentEndQuestion" hidden>取消本次补充</button>
+          <button type="button" id="agentStartCase" class="border" hidden><i data-lucide="Plus"></i><span>引导我新建工况</span></button>
+          <div id="agentShape" hidden>
+            <strong>也可预选初始缆形</strong>
+            <div>
+              <button type="button" class="border" data-shape="horizontal-x"><i data-lucide="ArrowRight"></i>水平向右 (+X)</button>
+              <button type="button" class="border" data-shape="vertical-down"><i data-lucide="ArrowRight"></i>竖直向下 (-Z)</button>
+              <button type="button" class="border" data-shape="endpoints"><i data-lucide="MoveDiagonal"></i>指定两端坐标</button>
+              <button type="button" class="border" data-shape="xyz"><i data-lucide="Upload"></i>从文件导入</button>
+              <button type="button" class="border" data-shape="library"><i data-lucide="Library"></i>工程几何库</button>
+            </div>
+          </div>
+          <section id="agentDecision" role="group" aria-labelledby="agentDecisionTitle" tabindex="-1" hidden></section>
+        </div>
+        <div class="agentCompose">
+          <select id="studyChoices" hidden aria-label="选择当前运行的验证计划"></select>
+          <button type="button" id="verificationPreview" class="border" hidden><i data-lucide="ListChecks"></i>预览与调整验证方案</button>
+          <button type="button" id="studyResume" class="border" hidden><i data-lucide="ListChecks"></i><span>查看原计划</span></button>
+          <button type="button" id="studyDownload" class="border" hidden><i data-lucide="Download"></i>下载综合验证报告</button>
+          <div id="agentProgress" hidden></div>
+          <div class="actions" id="agentActions" role="group" aria-label="操作确认" hidden>
+            <strong>操作确认</strong>
+            <button id="agentReject" class="border">放弃计划</button>
+            <button id="agentApply" class="primary"><i data-lucide="Check"></i>确认执行</button>
+          </div>
+          <div class="agentLine agentFeedback"><span id="agentStatus" role="status"></span>
+            <div id="cardModes" role="group" aria-label="卡片输入方式" hidden>
+              <button id="cardFill" type="button" aria-pressed="true" aria-controls="agentInput"><i data-lucide="Pencil"></i>填写</button>
+              <button id="cardHelpToggle" type="button" aria-pressed="false" aria-controls="cardHelp"><i data-lucide="MessageSquare"></i>向助手提问</button>
+            </div>
+            <button id="agentUndo" hidden title="仅撤销最近一次助手修改的草稿，不删除已保存的版本和结果"><i data-lucide="Undo2"></i>撤销修改</button>
+          </div>
+          <section id="cardHelp" aria-label="卡片答疑" hidden>
+            <div class="agentLine">
+              <strong id="cardHelpTitle">向助手提问</strong><span id="cardTopic" class="ellipsis"></span><small>只读</small>
+              <button id="cardExplain" type="button" hidden aria-controls="cardReference" aria-expanded="false"
+                title="查看本地参数说明，不调用模型" aria-label="查看本地参数说明"><i data-lucide="BookOpen"></i></button>
+              <button id="cardCollapse" type="button" hidden aria-controls="cardReplies" title="收起回答" aria-label="收起回答"><i data-lucide="ChevronDown"></i></button>
+            </div>
+            <div id="cardReference" hidden></div>
+            <div id="cardReplies" role="log" aria-label="卡片问答记录" hidden></div>
+            <div class="agentLine" id="cardComposer">
+              <textarea id="cardQuestion" maxlength="1000" rows="1" placeholder="问问卡片里的内容…" aria-label="询问卡片内容"></textarea>
+              <button class="primary" id="cardAsk" type="button" title="发送问题，不执行操作" aria-label="发送卡片问题" disabled><i data-lucide="Send"></i></button>
+            </div>
+          </section>
+          <div class="agentEditor">
+            <div class="agentLine agentInfo">
+              <i data-lucide="Layers"></i><strong id="agentCase" class="ellipsis"></strong><span id="agentModeLabel"></span>
+              <button id="agentBrowse" title="技能、参考算例与理论知识库" hidden><i data-lucide="BookOpen"></i>资料库</button>
+              <button id="agentSkills" title="技能目录与操作预览" hidden><i data-lucide="Boxes"></i>技能</button>
+            </div>
+            <div class="agentLine agentRecallBar">
+              <div id="agentFocus"></div>
+              <button id="agentRecall" title="按本轮问题查找相关记忆" hidden><i data-lucide="Search"></i><span id="recallLabel">相关记忆</span></button>
+              <button id="recallClear" title="本轮不使用检索资料" hidden><i data-lucide="X"></i></button>
+            </div>
+            <div class="agentLine" id="agentSources" hidden>
+              <span id="agentBasis" class="ellipsis"></span>
+              <button id="agentDetach" title="改用当前草稿" hidden><i data-lucide="X"></i></button>
+            </div>
+            <div class="agentLine" id="memorySelection" hidden>
+              <span id="memoryLabel"></span><button id="memoryClear" title="本轮不使用记忆"><i data-lucide="X"></i></button>
+            </div>
+            <div id="agentMentions" hidden></div>
+            <div id="agentGoal" hidden>
+              <label for="goalLimit">缆口保存帧峰值 ≤</label>
+              <span><input id="goalLimit" type="number" min="0" step="any" placeholder="上限" required> N</span>
+              <label for="goalBudget">计算额度</label>
+              <select id="goalBudget">
+                <option value="1">仅一档</option>
+                <option value="2">最多两档，逐档审批</option>
+              </select>
+            </div>
+            <textarea id="agentInput" aria-label="操作需求" placeholder="描述要检查或修改的内容…" maxlength="2000"></textarea>
+            <div class="agentLine agentTools">
+              <button id="agentMention" title="引用工况、历史计算、节点或单元" aria-label="引用工程数据" hidden>@</button>
+              <div id="agentOptions" hidden>
+                <select id="agentScope" aria-label="本次操作范围">
+                  <option value="normal">规划</option>
+                  <option value="answer">问答</option>
+                  <option value="check">仅检查</option>
+                  <option value="flow_x">仅改 X 向来流</option>
+                  <option value="goal" hidden>峰值验收</option>
+                </select>
+              </div>
+              <button id="agentModel" title="模型配置"></button>
+              <button id="agentPreferences" title="助手模式与上下文" aria-expanded="false" aria-controls="agentContext" hidden><i data-lucide="SlidersHorizontal"></i></button>
+              <button class="primary" id="agentAsk" hidden title="发送问题，不执行操作"><i data-lucide="Send"></i></button>
+              <button class="primary" id="agentPlan" title="生成计划" disabled><i data-lucide="Send"></i></button>
+              <button id="agentStop" hidden title="停止生成"><i data-lucide="Square"></i></button>
+            </div>
+            <details id="agentContext" hidden><summary>发送给模型的摘要</summary>
+              <label hidden><input id="agentCompatibility" type="checkbox" autocomplete="off">兼容模式（旧版助手）</label>
+              <label><input id="agentStream" type="checkbox" checked>流式回复</label>
+              <label><input id="agentReview" type="checkbox" autocomplete="off">逐次核对发送内容</label>
+              <pre></pre>
+            </details>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <span id="connection"></span><span id="status"></span>
+      <button id="draftSync" hidden data-do="syncDraft" aria-live="polite"></button>
+      <div id="toast" hidden role="status"></div>
+      <span id="stats"></span
+      ><span id="units">SI 单位制</span>
+      <button type="button" data-language-toggle translate="no">English</button>
+    </footer>
+    <input hidden type="file" id="upload" />
+    <dialog id="authUnavailable" aria-labelledby="authFailure">
+      <h2 id="authFailure">工作区登录服务不可用</h2>
+      <button type="button" class="primary" id="authRetry">重新连接</button>
+    </dialog>
+    <dialog id="signIn" aria-labelledby="loginTitle">
+      <form id="loginForm">
+        <div class="brand" id="loginBrand"></div>
+        <button type="button" data-language-toggle translate="no">English</button>
+        <h2 id="loginTitle">登录工程工作台</h2>
+        <label>账号<input name="login" autocomplete="username" required maxlength="48" autofocus /></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" required maxlength="256" /></label>
+        <span id="loginError" role="alert"></span>
+        <button type="submit" class="primary">登录</button>
+      </form>
+    </dialog>
+    <dialog id="dialog">
+      <div class="bar">
+        <span id="dialogTitle"></span><button data-do="close" title="关闭"><i data-lucide="X"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <dialog id="commandPanel" aria-labelledby="commandTitle">
+      <div class="bar">
+        <span id="commandTitle">操作指令</span>
+        <button id="commandClose" title="关闭指令窗口"><i data-lucide="X"></i></button>
+      </div>
+      <div class="switch" id="commandModes" role="group" aria-label="输入模式">
+        <button id="jsonMode" class="on" aria-pressed="true"><i data-lucide="Terminal"></i>JSON 指令</button>
+        <button id="agentMode" aria-controls="agentBody" hidden><i data-lucide="MessageSquare"></i>智能助手</button>
+      </div>
+      <div class="commandBody" id="jsonBody">
+        <div class="commandRow">
+          <select id="commandChoice" aria-label="操作类型"></select>
+          <button id="commandReset" class="border" title="重置为当前示例"><i data-lucide="RefreshCw"></i></button>
+        </div>
+        <textarea id="commandInput" spellcheck="false" aria-label="JSON 指令"></textarea>
+        <div class="commandRow">
+          <span id="commandStatus" role="status">待执行</span>
+          <button class="primary" id="commandExecute"><i data-lucide="Play"></i>执行指令</button>
+        </div>
+        <pre id="commandOutput" tabindex="0" aria-label="执行结果"></pre>
+      </div>
+    </dialog>
+    <dialog id="modelDialog" aria-labelledby="modelTitle">
+      <div class="bar"><span id="modelTitle">模型配置</span>
+        <button id="modelClose" title="关闭"><i data-lucide="X"></i></button>
+      </div>
+      <form id="modelForm" autocomplete="off">
+        <div id="modelScope" hidden></div>
+        <label>Chat Completions 接口地址
+          <input id="modelUrl" type="url" placeholder="完整的 HTTPS 接口地址" required maxlength="2048" spellcheck="false" />
+        </label>
+        <label>模型 ID<input id="modelName" required maxlength="128" placeholder="服务提供的模型 ID" spellcheck="false" /></label>
+        <label>API 密钥<input id="modelKey" type="password" autocomplete="new-password" maxlength="4096" /></label>
+        <label id="reuseLabel" hidden><input id="reuseKey" type="checkbox" />沿用当前地址的密钥</label>
+        <small id="modelTemporary">配置仅在本次本机服务运行期间有效，所有工作台标签页共享。测试连接会向上述地址发送模拟请求，不含工况数据。</small>
+        <small id="modelNotice" hidden>测试仅发送工具调用样例，不含工程数据，可能消耗模型额度。保存后加密存储在服务器，相关临时对话将结束。</small>
+        <div id="modelFeedback" role="status"></div>
+        <div class="actions">
+          <button type="button" id="modelReset" class="border" hidden>恢复默认</button>
+          <button type="button" id="modelTest" class="border">测试连接</button>
+          <button id="modelSave" class="primary"><i data-lucide="Check"></i><span id="modelSaveText">应用配置</span></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="runChoice">
+      <form method="dialog">
+        <h3>草稿尚未保存</h3>
+        <p>请选择用于本次计算的输入版本。</p>
+        <div class="row">
+          <button value="cancel">取消</button><button class="border" value="saved">运行已保存版本</button
+          ><button class="primary" value="save">保存并运行</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="exportDialog">
+      <form method="dialog">
+        <pre id="casePreview"></pre>
+        <button>关闭</button>
+      </form>
+    </dialog>
+    <script src="english.js"></script>
+    <script src="vendor.bundle.js"></script>
+    <script src="../dynamics_solver_contracts/case_schema.js"></script>
+    <script src="../dynamics_solver_contracts/case_adapter.js"></script>
+    <script src="../dynamics_solver_contracts/case_validator.js"></script>
+    <script src="../dynamics_solver_contracts/case_fields.js"></script>
+    <script src="../dynamics_solver_contracts/case_checks.js"></script>
+    <script src="../dynamics_solver_contracts/case_preview.js"></script>
+    <script src="../dynamics_solver_contracts/case_merge.js"></script>
+    <script src="workbench_client.js"></script>
+    <script src="platform.js"></script>
+    <script src="result_loader.js"></script>
+    <script src="playback.js"></script>
+    <script src="geometry_library.js"></script>
+    <script src="revisions.js"></script>
+    <script src="remesh.js"></script>
+    <script src="material_sections.js"></script>
+    <script src="material_curve.js"></script>
+    <script src="material_editor.js"></script>
+    <script src="material_library.js"></script>
+    <script src="editor.js"></script>
+    <script src="equilibrium.js"></script>
+    <script src="scene_loads.js"></script>
+    <script src="marine.js"></script>
+    <script src="result_fields.js"></script>
+    <script src="result_history.js"></script>
+    <script src="result_profile.js"></script>
+    <script src="result_events.js"></script>
+    <script src="result_compare.js"></script>
+    <script src="compare_metrics.js"></script>
+    <script src="compare_tables.js"></script>
+    <script src="compare_view.js"></script>
+    <script src="export_curve.js"></script>
+    <script src="report_document.js"></script>
+    <script src="result_export.js"></script>
+    <script src="scene.js"></script>
+    <script src="run_monitor.js"></script>
+    <script src="../dynamics_solver_contracts/batch_plan.js"></script>
+    <script src="batch_view.js"></script>
+    <script src="task_events.js"></script>
+    <script src="task_view.js"></script>
+    <script src="workbench_view.js"></script>
+    <script src="workbench_commands.js"></script>
+    <script src="agent_settings.js"></script>
+    <script src="agent_sources.js"></script>
+    <script src="agent_plans.js"></script>
+    <script src="agent_digest.js"></script>
+    <script src="agent_memory.js"></script>
+    <script src="agent_threads.js"></script>
+    <script src="agent_assessment.js"></script>
+    <script src="agent_skill_editor.js"></script>
+    <script src="agent_remesh_skill.js"></script>
+    <script src="agent_skills.js"></script>
+    <script src="agent_mentions.js"></script>
+    <script src="agent_tasks.js"></script>
+    <script src="agent_view.js"></script>
+    <script src="agent_files.js"></script>
+    <script src="agent_task_commands.js"></script>
+    <script src="agent_recall.js"></script>
+    <script src="agent_modeling.js"></script>
+    <script src="agent_diagnostics.js"></script>
+    <script src="agent_projects.js"></script>
+    <script src="agent_guide_form.js"></script>
+    <script src="agent_case_guide.js"></script>
+    <script src="agent_card_help.js"></script>
+    <script src="agent_editor.js"></script>
+    <script src="agent_opencode_engineering.js"></script>
+    <script src="agent_opencode_page.js"></script>
+    <script src="agent_opencode_results.js"></script>
+    <script src="agent_opencode_batch.js"></script>
+    <script src="agent_opencode.js"></script>
+    <script src="agent.js"></script>
+    <script src="command_panel.js"></script>
+    <script src="workbench_account.js"></script>
+    <script src="draft_cards.js"></script>
+    <script src="draft_resources.js"></script>
+    <script src="draft_conflict.js"></script>
+    <script src="draft_merge.js"></script>
+    <script src="draft_history.js"></script>
+    <script src="draft_notifications.js"></script>
+    <script src="draft_workspace.js"></script>
+    <script src="app.js"></script>
+    <script src="language.js"></script>
+  </body>
+</html>

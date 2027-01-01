@@ -1,0 +1,93 @@
+{
+  "case-setup": [
+    {
+      "version": 1,
+      "digest": "4d396a77078f68e1cd9001a970f2c84e99130d7d8c907e639a7af485483e07f5",
+      "enabled": true,
+      "note": "初始版本"
+    }
+  ],
+  "element-selection": [
+    {
+      "version": 1,
+      "digest": "14a890d903b0d86feb59eea83ebe7af2940b4ee4d65fd652435c8c0fa6b0ce6f",
+      "enabled": true,
+      "note": "初始版本"
+    }
+  ],
+  "wet-cycle": [
+    {
+      "version": 1,
+      "digest": "7d7787b0cc8a44d32c78548c6fffbb67895a58fff32d970a508694c336a44fe7",
+      "enabled": true,
+      "note": "初始版本"
+    }
+  ],
+  "seabed-contact": [
+    {
+      "version": 1,
+      "digest": "c66f3a28166398bbfc5cb5df11dca5f42a5a350ddb4eb17a243e07b8ad64f30a",
+      "enabled": true,
+      "note": "初始版本"
+    }
+  ],
+  "platform-motion": [
+    {
+      "version": 1,
+      "digest": "87e3de877319dec3ea0435b301e7bd1dfc16b2725a7233e0da0d9e9ec5212779",
+      "enabled": true,
+      "note": "初始版本"
+    }
+  ],
+  "review-motion": [
+    {
+      "version": 1,
+      "digest": "ef8ab75b742e802e97f0446866b987ae7b35225c348cc77a3dbb647b91f76869",
+      "enabled": true,
+      "note": "初始版本"
+    }
+  ],
+  "review-energy": [
+    {
+      "version": 1,
+      "digest": "8ddad7e3d3697b6b54f994fcbd66596fdab1e6ff61e10132e227281d26d7f29b",
+      "enabled": true,
+      "note": "初始版本"
+    }
+  ],
+  "review-mesh": [
+    {
+      "version": 1,
+      "digest": "23987197bfe0f4efd5e37c4dd20320fb3f11586bd0d83a7b0dd183eff319545e",
+      "guide_digest": "e422b71ef2d28112ea7681f17f14bc100b6df0828bc4630976941a00b9cbf6d2",
+      "enabled": true,
+      "note": "初始版本"
+    }
+  ],
+  "compare-peaks": [
+    {
+      "version": 1,
+      "digest": "7af9e54cc5dca70ee488392aa4b8777fe8f1071c20330b581b497b1010ea477b",
+      "enabled": true,
+      "note": "初始版本"
+    }
+  ],
+  "remesh-cable": [
+    {
+      "version": 1,
+      "digest": "b2df098ec2f702fdb727a43638916e1c4c13a16ded5877a8be0ff23b69b31044",
+      "enabled": true,
+      "note": "新增原页面网格重划与载荷自动重绑预览，用户确认后仅更新草稿",
+      "guide_digest": "c0c8a947d6b7e591f7e5dd0fb934980690d6035328c774d8db00fcdc31135edc"
+    }
+  ],
+  "mesh-study": [
+    {
+      "version": 1,
+      "digest": "1c8f6961d098467a85917d131bf8573c2c925094b942cffc3d8d06b6aa7fc3e1",
+      "enabled": true,
+      "note": "F20-10e.3d 已保存定长工况的网格扫描、审批与峰值核对",
+      "guide_digest": "7314968ea80eab2432b118ed45ee1d6652b7c8144959bf98ba07f07e95c3d16e"
+    }
+  ]
+}

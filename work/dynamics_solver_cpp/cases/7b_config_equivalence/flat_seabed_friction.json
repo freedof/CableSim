@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "time": {
+    "dt": 0.002,
+    "t_end": 30.0,
+    "history_interval": 500
+  },
+  "model": {
+    "element": "der-axial-bending",
+    "integrator": "imex-axial",
+    "compression": "linear"
+  },
+  "geometry": {
+    "line_length": 5.0,
+    "ds": 0.25,
+    "initial": {
+      "kind": "vertical-down",
+      "tip_offset": [0.1, 0, 0]
+    }
+  },
+  "boundary": {
+    "kind": "fixed",
+    "tow_point": {
+      "position": [0, 0, 0],
+      "motion": {
+        "kind": "fixed"
+      }
+    }
+  },
+  "environment": {
+    "water": {
+      "rho": 1025.0,
+      "current": {
+        "kind": "constant",
+        "velocity": [0, 0, 0]
+      }
+    },
+    "seabed": {
+      "enabled": true,
+      "kind": "flat",
+      "z": -4.5
+    }
+  },
+  "line": {
+    "mass_per_length": 1.0,
+    "wet_weight_per_length": 1.0,
+    "diameter": 0.05,
+    "EA": 100000.0,
+    "EI": 0.05,
+    "Cd_n": 1.2,
+    "Cd_t": 0.05,
+    "damping_per_length": 8.0
+  },
+  "contact": {
+    "normal": {
+      "stiffness": 5000.0,
+      "damping": 80.0
+    },
+    "friction": {
+      "enabled": true,
+      "static_coefficient": 0.5,
+      "dynamic_coefficient": 0.3,
+      "tangential_damping": 5.0,
+      "regularization_velocity": 0.01
+    }
+  },
+  "output": {
+    "directory": "work/dynamics_solver_cpp/run_7b_config_equivalence/flat_seabed_friction_config"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "review-mesh",
+  "workflow_version": 1,
+  "mode": "read",
+  "inputs": {
+    "runs": {"type": "run_ref_list", "min_items": 2, "max_items": 3},
+    "time_s": {"type": "number", "unit": "s", "min": 0},
+    "quantity": {"enum": ["tip_z", "min_z", "fairlead_tension"]},
+    "tolerance": {"type": "number", "unit": "quantity_unit", "min": 0, "optional": true}
+  },
+  "outputs": ["facts", "digest"],
+  "limits": {"steps": 1, "model_calls": 1, "new_runs": 0}
+}

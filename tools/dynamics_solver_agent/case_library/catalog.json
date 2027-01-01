@@ -1,0 +1,140 @@
+[
+  {
+    "id": "7b.current",
+    "version": 1,
+    "title": "7B 定长来流",
+    "aliases": [
+      "定长",
+      "定常流",
+      "定长来流"
+    ],
+    "skills": [
+      "case-setup"
+    ],
+    "note": "固定缆长，不包含收放。",
+    "entry": "case_json",
+    "source": "7b_config_equivalence/basic_current.json",
+    "assets": []
+  },
+  {
+    "id": "7b.flat",
+    "version": 1,
+    "title": "7B 平床摩擦",
+    "aliases": [
+      "平床",
+      "平坦",
+      "摩擦",
+      "触底"
+    ],
+    "skills": [
+      "seabed-contact"
+    ],
+    "note": "检查接触输出才能判断是否粘着。",
+    "entry": "case_json",
+    "source": "7b_config_equivalence/flat_seabed_friction.json",
+    "assets": []
+  },
+  {
+    "id": "7b.loads",
+    "version": 1,
+    "title": "7B 时变载荷",
+    "aliases": [
+      "载荷",
+      "集中力",
+      "分布力",
+      "浮力",
+      "时变"
+    ],
+    "skills": [
+      "case-setup",
+      "compare-peaks"
+    ],
+    "note": "末端集中力与中段分布力分别变化。",
+    "entry": "case_json",
+    "source": "7b_config_equivalence/time_varying_load.json",
+    "assets": []
+  },
+  {
+    "id": "f02.uniform-current.hold-3",
+    "version": 1,
+    "title": "F02 有流三放三收",
+    "aliases": [
+      "f02",
+      "三放",
+      "三收",
+      "停缆",
+      "收放",
+      "往返",
+      "湿缆"
+    ],
+    "skills": [
+      "wet-cycle",
+      "compare-peaks"
+    ],
+    "note": "持续牵引，非自由端。停缆不等于停止受力。",
+    "entry": "case_json",
+    "source": "f02_uniform_current/three_node_hold_cycle.json",
+    "assets": []
+  },
+  {
+    "id": "f05.heave",
+    "version": 1,
+    "title": "F05 平台升沉",
+    "aliases": [
+      "f05",
+      "升沉",
+      "平台",
+      "船体",
+      "安装偏移"
+    ],
+    "skills": [
+      "platform-motion",
+      "wet-cycle"
+    ],
+    "note": "给定运动，不包含缆力对船体的反馈。",
+    "entry": "case_json",
+    "source": "f05_platform_pose/heave_hold.json",
+    "assets": []
+  },
+  {
+    "id": "7b.slope",
+    "version": 1,
+    "title": "7B 网格坡面",
+    "aliases": [
+      "坡面",
+      "地形",
+      "斜坡",
+      "网格海床"
+    ],
+    "skills": [
+      "seabed-contact"
+    ],
+    "note": "需原始网格地形附件。",
+    "entry": "case_json",
+    "source": "7b_config_equivalence/grid_seabed_slope.json",
+    "assets": [
+      "grid_slope.txt"
+    ]
+  },
+  {
+    "id": "f18.special",
+    "version": 1,
+    "title": "F18 静水二次杆往返",
+    "aliases": [
+      "f18",
+      "静水",
+      "二次杆",
+      "二次单元",
+      "二次曲线",
+      "卸载"
+    ],
+    "skills": [
+      "wet-cycle",
+      "compare-peaks"
+    ],
+    "note": "专用程序转换为 80 s 静水卸载对照，不是 70 s 原始输入。",
+    "entry": "special",
+    "source": "f18_wet_pair/three.md",
+    "assets": []
+  }
+]

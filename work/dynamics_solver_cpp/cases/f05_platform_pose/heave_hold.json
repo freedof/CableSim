@@ -1,0 +1,52 @@
+{
+  "time": {"dt": 0.00125, "t_end": 70, "max_steps": 250000},
+  "model": {"element": "der-axial", "integrator": "imex-axial"},
+  "environment": {"water": {"rho": 1025, "current": {"kind": "constant", "velocity": [0.3, 0, 0]}}},
+  "geometry": {"line_length": 3, "ds": 0.5, "initial": {"kind": "horizontal-x"}},
+  "boundary": {"tow_point": {"motion": {
+    "kind": "platform-pose", "offset_body": [1, 0, 0], "samples": [
+      {"time": 0, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 2.5, "position": [-1, 0, 0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 5, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 7.5, "position": [-1, 0, -0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 10, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 12.5, "position": [-1, 0, 0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 15, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 17.5, "position": [-1, 0, -0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 20, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 22.5, "position": [-1, 0, 0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 25, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 27.5, "position": [-1, 0, -0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 30, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 32.5, "position": [-1, 0, 0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 35, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 37.5, "position": [-1, 0, -0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 40, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 42.5, "position": [-1, 0, 0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 45, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 47.5, "position": [-1, 0, -0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 50, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 52.5, "position": [-1, 0, 0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 55, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 57.5, "position": [-1, 0, -0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 60, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 62.5, "position": [-1, 0, 0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 65, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]},
+      {"time": 67.5, "position": [-1, 0, -0.04], "rpy_rad": [0, 0, 0]},
+      {"time": 70, "position": [-1, 0, 0], "rpy_rad": [0, 0, 0]}
+    ]
+  }}},
+  "topology": {"kind": "payout-retrieval", "payout_retrieval": {
+    "speed": 0.25, "speed_time_function": {"kind": "piecewise-linear",
+      "points": [[0, 0], [0.5, 1], [4.5, 1], [5, 0], [35, 0], [35.5, -1], [39.5, -1], [40, 0], [70, 0]]},
+    "initial_first_edge_length": 0.5, "min_first_edge_length": 0.10,
+    "event_substepping_enabled": true, "material_transport_enabled": true, "bidirectional_transport_enabled": true,
+    "water_collinear_events_enabled": true, "retrieval_merge_policy": "direct-2deg"
+  }},
+  "line": {"mass_per_length": 0.5, "wet_weight_per_length": 1, "diameter": 0.05,
+           "added_mass_enabled": true, "Ca_n": 1, "Ca_t": 0.25,
+           "EA": 10000, "EI": 0, "Cd_n": 1.2, "Cd_t": 0.05, "damping_per_length": 2},
+  "loads": {"nodal_forces": [{"node": 6, "force": [25, 0, 0],
+    "time_function": {"kind": "ramp", "t0": 0, "t1": 0.25, "start_scale": 0, "end_scale": 1}}]},
+  "output": {"history_interval": 20}
+}

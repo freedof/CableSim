@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>静水卸载 · 二次曲线杆与 DER</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1c302f;background:#fff;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1060px;padding:24px;margin:auto}header,section{border-bottom:1px solid #cdd9d6;padding:18px 0}header{border-top:5px solid #217b70}
+h1{font-size:30px;margin:4px 0}h2{font-size:20px;margin:0 0 8px}p{margin:5px 0 11px}a{color:#145f95}
+.legend,.controls{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.legend span:before{content:"";display:inline-block;width:25px;border-top:3px solid #1665a6;vertical-align:middle;margin-right:5px}
+.legend .r:before{border-color:#bd4c12;border-top-style:dashed}.legend .p:before{border-color:#555f63;border-top-style:dotted}
+svg{display:block;width:100%;height:auto}svg text{fill:#435953;font:13px system-ui}.grid{stroke:#dce5e2;fill:none;stroke-width:1}
+polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}.der{stroke:#1665a6;stroke-width:2.8}.rod{stroke:#bd4c12;stroke-width:2.4;stroke-dasharray:7 4}.point{stroke:#555f63;stroke-width:1.5;stroke-dasharray:2 4}
+#shape{width:min(100%,580px)}.layout{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:20px}dl{display:grid;grid-template-columns:auto 1fr;gap:7px}dd{font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:#0d5155;background:#f2f7f5;border:1px solid #aac1ba;padding:3px 9px;border-radius:3px;cursor:pointer}input{min-width:130px;flex:1;accent-color:#217b70}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px;text-align:right;border-bottom:1px solid #e3e8e6}
+th{font-size:14px;background:#f4f7f6}.scroll{overflow:auto}.muted{color:#50665f;font-size:14px}
+@media(max-width:680px){main{padding:12px}.layout{grid-template-columns:1fr;gap:0}h1{font-size:24px}.legend{gap:7px}th{min-width:82px}}
+</style><main>
+<header><small>F18 / 固定长度湿缆 / 01</small><h1>撤去水平牵引后，缆端下沉多深？</h1>
+<p>同一根 3 m 缆，初始水平，左端固定且可转动，右端只施加水平力、不约束位置。静水、无海床、没有收放缆。</p>
+<p><b>0–0.25 s</b> 牵引从 0 升至 25 N；<b>5–10 s</b> 从 25 N 降到 0；<b>10–70 s</b> 末端自由。水不流动，但下沉的缆仍受到水阻。</p></header>
+<section><h2>缆形回放</h2><div class="legend"><span>蓝实线：DER 折线</span><span class="r">橙虚线：二次曲线杆</span></div>
+<div class="layout"><svg id="shape" viewBox="0 0 475 431" role="img" aria-label="等比例侧视缆形"><g id="axes"></g><polyline id="sd" class="der"/><polyline id="sq" class="rod"/><circle cx="73" cy="38" r="4" fill="#18433c"/></svg>
+<div><b id="stamp"></b><p id="phase"></p><dl><dt>末端水平牵引</dt><dd id="load"></dd><dt>末端深度（DER / 二次）</dt><dd id="dep"></dd><dt>首跨平均张力</dt><dd id="ten"></dd><dt>二次杆缆口点张力</dt><dd id="point"></dd></dl>
+<p class="muted">看向侧面：横轴 x，纵轴 z，单位 m，两轴等比例。黑点是缆口；水平网格线并非海床。二次杆绘制的是实际中心线，不是控制点连线。</p></div></div>
+<div class="controls"><button id="play" aria-label="播放或暂停">播放</button><input aria-label="回放时刻" id="slider" type="range" min="0" max="560" value="80"><select aria-label="跳至时刻" id="goto"><option value="">跳至时刻</option><option value="0">0 s · 初始</option><option value="5">5 s · 开始卸载</option><option value="10">10 s · 卸载完成</option><option value="20">20 s · 下沉中</option><option value="70">70 s · 结束</option></select></div></section>
+<section><h2>末端下沉深度</h2><p>从初始水平位置向下量，深度为正。两个解在已保存帧上的最大差为 <b>@MAXDEP@ m</b>（@TIMEDEP@ s）。</p>@DEPTH@</section>
+<section><h2>缆口轴向张力</h2><div class="legend"><span>DER 首跨</span><span class="r">二次杆首跨平均</span><span class="p">二次杆缆口点值</span></div>
+<p>蓝线和橙线均取距缆口 0–0.5 m 的材料段。灰点线只取二次杆在 0 m 的点值。图中张力只计拉力，不是支座反力或带符号轴力。</p>@TENSION@
+<h2>卸载后的局部放大 · 10–24 s</h2>@DETAIL@<p>按相同首跨比较，保存帧上的最大差为 <b>@MAXTEN@ N</b>（@TIMETEN@ s）。同一网格、步长并不保证两种离散方法的瞬时张力相同。</p></section>
+<section><h2>选定时刻</h2><div class="scroll"><table><thead><tr><th>时刻 / s</th><th>牵引 / N</th><th>DER 深度 / m</th><th>二次深度 / m</th><th>DER 首跨 / N</th><th>二次首跨 / N</th><th>二次口点 / N</th></tr></thead><tbody>@ROWS@</tbody></table></div></section>
+<section><h2>为什么最后是 2.75 N 和 3 N？</h2><p>竖直静悬时，每处张力等于它下面那段缆的湿重。缆口以下有 3 m，所以口点是 3 N；第一跨底部只剩 2.5 m，两端平均是 2.75 N。按弹性伸长估算，末端深度是 3 + 1 × 3² / (2 × 10000) = 3.00045 m。它独立核对终态，不证明中途哪条曲线更准。</p>
+<p class="muted">两组：6 跨，步长 0.625 ms，时程每 25 ms 一帧，缆形回放每 125 ms 一帧。湿重 1 N/m，线密度 0.5 kg/m，EA 10000 N，EI 0.1 N·m²，压拉刚度比 0.1。水密度 1025 kg/m³，直径 0.05 m；法/切向附加质量系数 1 / 0.25，阻力系数 1.2 / 0.05，线性阻尼 2 N·s/m²。</p>
+<p><a href="der/input.json">DER 输入</a> · <a href="quadratic/input.json">二次杆输入</a> · <a href="der/edges_history.csv">DER 边历史</a> · <a href="quadratic/rod_history.csv">二次杆历史</a></p></section></main>
+<script>
+const F=@FRAMES@, R=@READINGS@, el=id=>document.getElementById(id), sx=x=>73+108*x, sy=z=>38-108*z;
+let axes="";for(let k=0;k<=3;k++){let y=sy(-k),x=sx(k);axes+='<path class="grid" d="M40 '+y+' H434 M'+x+' 20 V391"/><text x="32" y="'+(y+5)+'">'+(-k)+'</text><text x="'+(x-4)+'" y="414">'+k+'</text>'}
+el("axes").innerHTML=axes+'<text x="8" y="15">z / m</text><text x="428" y="414">x / m</text>';
+let timer=null;function show(i){i=Math.min(F.length-1,Math.max(0,i));el("slider").value=i;
+["sd","sq"].forEach((id,j)=>el(id).setAttribute("points",F[i][j].map(p=>sx(p[0])+","+sy(p[1])).join(" ")));
+const [t,a,b,c,d,e,l]=R[i];el("stamp").textContent=t.toFixed(3)+" s";el("phase").textContent=t<.25?"牵引加载":t<5?"保持牵引":t<10?"逐渐卸载":"末端无外加牵引";
+for(const [id,v,u] of [["load",[l],"N"],["dep",[a,b],"m"],["ten",[c,d],"N"],["point",[e],"N"]])el(id).textContent=v.map(x=>x.toFixed(3)).join(" / ")+" "+u}
+function stop(){clearInterval(timer);timer=null;el("play").textContent="播放"}
+el("play").onclick=()=>{if(timer)return stop();if(+el("slider").value===560)show(0);el("play").textContent="暂停";timer=setInterval(()=>{let i=+el("slider").value+1;show(i);if(i>=560)stop()},42)};
+el("slider").oninput=e=>{stop();show(+e.target.value)};el("goto").onchange=e=>{if(e.target.value!==""){stop();show(Math.round(8*e.target.value));e.target.value=""}};
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{stop();show(Math.round(8*b.dataset.t));el("shape").scrollIntoView({block:"center"})});show(80);
+</script></html>

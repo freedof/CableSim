@@ -1,0 +1,145 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>湿缆动力响应对照 | F14</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f8;color:#173336;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#143e42;color:white}main,header>div{max-width:1260px;margin:auto;padding:24px 32px}
+h1,h2,h3,p{margin:0}h1{font-size:29px;line-height:1.45;margin:4px 0}h2{font-size:20px;margin:22px 0 9px}h3{font-size:16px}small,figcaption{font-size:13px;color:#4d676c}
+header span{color:#95e6ce;font-size:13px;font-weight:650}header p{color:#e2f1ee}
+aside{padding:12px 16px;background:#fff1df;border-left:4px solid #d58533;color:#713703}
+nav,.bar,.key{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar{justify-content:space-between;margin:20px 0 10px}
+button,select{background:white;color:#183e40;border:1px solid #b9cecf;border-radius:5px;font:inherit;padding:6px 11px;cursor:pointer;max-width:100%}
+button.active{background:#006b62;color:#fff;border-color:#006b62}
+#desc{color:#435b62;font-size:14px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:15px 0;border-bottom:1px solid #cedadd}
+.stats b{display:block;font-size:23px;line-height:1.45;font-weight:640}
+.key{gap:16px;font-size:14px;margin:14px 0}
+.key span:before{content:"";display:inline-block;width:24px;border-top:3px solid #00796f;margin:0 7px 4px 0}.key span+span:before{border-top:3px dashed #ca5714}.key span:nth-child(3):before{border-top:3px solid #7553ab}
+.plots{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+figure{min-width:0;padding:14px 17px 10px;background:white;border:1px solid #d3e0e0;border-radius:6px;margin:0}
+canvas{display:block;width:100%;height:245px;touch-action:pan-y}
+#read{background:#e3eeee;padding:9px 12px;font-size:14px;margin:12px 0}
+.wrap{overflow-x:auto;border:1px solid #d3e0e0;background:white;margin:10px 0}
+table{width:100%;text-align:right;font-size:14px;white-space:nowrap;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid #e4ecec}th{color:#39585a;background:#eaf2f1;font-size:13px}
+th:first-child,td:first-child{text-align:left}tr.bad{color:#994318;background:#fff4e7}tr.sel{background:#e5f3ed}
+footer{border-top:1px solid #c8d9d9;margin:20px 0;padding-top:12px;font-size:14px}a{color:#016b61}
+.notes{font-size:14px;color:#415b60}.notes p{margin:.65em 0}
+@media(max-width:870px){main,header>div{padding:18px 14px}.plots{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats b{font-size:20px}h1{font-size:23px}figure{padding:12px}nav{gap:6px}button,select{font-size:14px}.key{gap:10px;font-size:13px}}
+</style>
+<header><div><span>F14　/　MoorDyn-C 2.7.2　×　本机 DER</span>
+<h1>湿缆动力响应对照</h1><p id="summary"></p></div></header>
+<main>
+<aside id="warning"></aside>
+<div class="bar"><nav id="nav"></nav><select id="mesh" aria-label="选择网格和步长"></select></div>
+<p id="desc"></p><div class="stats" id="stats"></div>
+<div class="key"><span>MoorDyn 实线</span><span>本机 DER 虚线</span><span>差值：本机减 MoorDyn</span></div>
+<div class="plots" id="plots"></div><div id="read"></div>
+<section id="detail"></section>
+<h2>主验证 · 全部组合</h2><p class="notes">每列是一组网格和时间步。表内为该组检验结果，每项阈值及实测值可在下方 CSV 中核对。补充的短时复测不替代主验证结论。</p>
+<div class="wrap" id="matrix"></div>
+<h2>计算口径与边界</h2>
+<div class="notes">
+<p>3 m 定长基线，初始竖直，拖点 z = −10 m，末端自由。线密度 0.5 kg/m，湿重 1 N/m，直径 22.23664 mm，EA = 10 000 N。静水密度 1025 kg/m³，法向 / 切向附加质量系数 1 / 0，阻力系数 1.2 / 0.05（无阻力对照除外），不加材料阻尼。MoorDyn 由排水量计算湿重。</p>
+<p>除弯曲组用带弯曲 DER 外，本机均为纯轴向 DER，按节点分配惯性，收放组另启用材料输运。MoorDyn 用隐式欧拉 6 轮，本机用轴向 IMEX。各自从零速度、无预张力启动。除触底试验外均先静置 12 s；收放有独立停缆段。位置以固定初始坐标为基准，张力指最靠近拖点的一段。</p>
+<p>主验证按输出帧比较，不排除帧间峰值。无摩擦平床仅测一个自由端节点触底；弯曲组核对拖曳响应，未验收局部弯矩精度。收放两边的离散和材料输运不同，不验收增删节点造成的瞬态。筛查阈值为本次试验设定，不是工程认证。未改动原求解器。</p>
+</div>
+<footer><a href="checks.csv">主验证指标 CSV</a>　<a href="impact/peaks.csv">逐步触底复测 CSV</a>　<a href="metrics.json">数值明细</a>　<a href="manifest.json">运行清单</a>　<a href="https://github.com/FloatingArrayDesign/MoorDyn/blob/v2.7.2/source/Line.cpp">MoorDyn 受力实现</a></footer>
+</main><script>
+const db=__DATA__,A=db.results,I=db.impact,L=db.manifest.limits,$=id=>document.getElementById(id);
+const labels={swing:'自由摆动',no_drag:'无水阻对照',tow:'动态拖曳',bend:'弯曲刚度',payout:'收放缆',bed:'海床接触'};
+const notes={swing:'拖点从 12 s 开始向右移动 0.12 m，16 s 停止。比较末端相对停止位置的自由摆动与衰减，每 10 ms 记录一次。',no_drag:'和自由摆动组保持相同拖点轨迹，只将两个水阻系数置零，保留附加质量。多种振动模式叠加，单个峰不必逐次减小。',tow:'12–13 s 加速至 0.30 m/s，13–15 s 匀速，15–16 s 减速，之后保持不动。拖点累计向右移动 0.90 m，每 5 ms 记录一次。',bend:'沿用动态拖曳轨迹，把弯曲刚度从 0 改为 0.1 N·m²。拖点处不夹持方向，考察弯曲刚度对末端位移和张力的影响。',payout:'12–18 s 放出 0.3125 m，停 12 s，30–36 s 收回，再停 12 s。最大速度 0.0625 m/s，启停各 1 s。MoorDyn 均匀变长；本机仅在入口增删节点。',bed:'初始末端与水平床面相距 0.425 mm，靠湿重伸长后触底。只测法向弹性接触，关闭摩擦和接触阻尼。主试验 16 s，每 1 ms 一帧；下方另有前 250 ms 的逐步采样。'};
+const metric={period_pct:'平均周期差（%）',swing_peak_mm:'首个正峰差（mm）',envelope_mm:'最大正峰差（mm）',tow_tip_mm:'末端位置差（mm）',tow_peak_N:'分阶段峰值差（N）',tow_tension_rms_N:'分阶段张力均方根差（N）',bed_peak_N:'接触力峰值差（N）',bed_final_N:'末态力最大偏差（N）',bed_time_ms:'首次触底时差（ms）',payout_length_mm:'行程最大偏差（mm）',payout_stop_mm:'停缆末端位置差（mm）',payout_stop_N:'停缆支座力最大偏差（N）'};
+const f=(x,n=4)=>Number(x).toFixed(n),num=x=>Math.abs(x)<1e-12?'0':Math.abs(x)<.0001?Number(x).toExponential(2):String(+x.toPrecision(5));
+let key='bed',idx=2;
+const combos=A.filter(r=>r.key==='bed'),desc=r=>3/r.n+' m　·　'+r.dt*1000+' ms';
+function table(head,rows){return '<div class="wrap"><table><thead><tr>'+head.map(z=>'<th>'+z+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr class="'+(a.includes('超限')?'bad':'')+'">'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+const good=A.filter(r=>r.status==='pass').length;
+$('summary').textContent='主验证 '+A.length+' 组，'+good+' 组通过，'+(A.length-good)+' 组超限。另做 '+I.length+' 组逐步触底复测。每组各运行两套求解器一次。';
+const bedMiss=combos.filter(r=>r.failed.includes('bed_peak_N')).length;
+$('warning').textContent='海床接触：静力参考 '+f(combos[0].ref,5)+' N。主验证中 '+bedMiss+' 组峰值差超过 '+L.bed_peak_N+' N。下方逐步复测分开考察时间步和网格的影响，不能用最终支承力代替瞬态峰值。';
+$('matrix').outerHTML=table(['验证项',...combos.map(desc)],Object.entries(labels).map(([k,n])=>[n,...combos.map(g=>A.find(a=>a.key===k&&a.n===g.n&&a.dt===g.dt).status==='pass'?'通过':'超限')]));
+for(const [k,n] of Object.entries(labels)){
+ const b=document.createElement('button');b.textContent=n;b.dataset.key=k;b.onclick=()=>{key=k;render()};$('nav').appendChild(b)
+}
+combos.forEach((r,i)=>$('mesh').add(new Option(desc(r),i)));$('mesh').value=idx;$('mesh').onchange=()=>{idx=+$('mesh').value;render()};
+function graph(title,subtitle,unit,X,arr,rel=false,markers=[]){
+ const box=document.createElement('figure');box.innerHTML='<h3>'+title+'</h3><figcaption>'+subtitle+'</figcaption><canvas></canvas>';
+ $('plots').appendChild(box);
+ const el=box.lastElementChild,c=el.getContext('2d'),w=el.clientWidth,h=el.clientHeight,d=devicePixelRatio||1;
+ el.width=w*d;el.height=h*d;c.scale(d,d);
+ const left=w<360?58:71,right=w-9,top=25,bottom=h-40,x0=arr[0][0],x1=arr.at(-1)[0];
+ let min=Infinity,max=-Infinity;
+ for(const row of arr)for(let i=1;i<row.length;i++){min=Math.min(min,row[i]);max=Math.max(max,row[i])}
+ if(rel||min>=0&&min<.1*max){min=Math.min(min,0);max=Math.max(max,0)}
+ const pad=Math.max((max-min)*.1,1e-7);max+=pad;min-=pad;
+ const px=t=>left+(t-x0)*(right-left)/(x1-x0),py=y=>top+(max-y)*(bottom-top)/(max-min);
+ c.font='12px system-ui,Microsoft YaHei';c.fillStyle='#41636a';c.fillText(unit,2,14);c.textAlign='center';c.fillText(X,(left+right)/2,h-3);
+ for(let j=0;j<=4;j++){
+  let x=x0+j*(x1-x0)/4,y=min+j*(max-min)/4;
+  c.strokeStyle='#dce6e7';c.lineWidth=1;c.beginPath();c.moveTo(px(x),top);c.lineTo(px(x),bottom);c.moveTo(left,py(y));c.lineTo(right,py(y));c.stroke();
+  c.textAlign=j===4?'right':'center';c.fillText(+x.toFixed(3),px(x),bottom+17);c.textAlign='right';c.fillText(+y.toPrecision(4),left-6,py(y)+4)
+ }
+ for(let t of markers){
+  c.strokeStyle='#8999a3';c.setLineDash([3,3]);c.beginPath();c.moveTo(px(t),top);c.lineTo(px(t),bottom);c.stroke()
+ }
+ for(let j=1;j<arr[0].length;j++){
+  c.strokeStyle=rel?'#7553ab':j===1?'#00796f':'#ca5714';c.lineWidth=rel?1.9:j===1?3.5:2.2;c.setLineDash(j===2?[7,5]:[]);
+  c.beginPath();arr.forEach((r,i)=>i?c.lineTo(px(r[0]),py(r[j])):c.moveTo(px(r[0]),py(r[j])));c.stroke()
+ }
+ const hit=e=>{
+  let q=Math.min(1,Math.max(0,(e.clientX-el.getBoundingClientRect().left-left)/(right-left))),r=arr[Math.round(q*(arr.length-1))];
+  $('read').textContent=title+'　'+f(r[0],4)+(X.includes('ms')?' ms':' s')+'　'+(rel?'差值 '+num(r[1]):'MoorDyn '+num(r[1])+'　/　本机 '+num(r[2])+'　/　差值 '+num(r[2]-r[1]))+' '+unit
+ };el.onpointermove=hit;el.onclick=hit
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(el=>el.className=el.dataset.key===key?'active':'');
+ const group=combos[idx],r=A.find(z=>z.key===key&&z.n===group.n&&z.dt===group.dt);
+ $('desc').textContent=notes[key];$('plots').replaceChildren();
+ let stats=[],details='',rows=r.chart,marks=[],X='时间 · s';
+ const col=(j,m=1,offset=0)=>rows.map(z=>[z[0],(z[j]-offset)*m,(z[j+1]-offset)*m]);
+ const pair=(name,note,unit,series)=>graph(name,note,unit,X,series,false,marks);
+ const diff=(name,note,unit,series,m=1)=>graph(name,note,unit,X,series.map(z=>[z[0],(z[2]-z[1])*m]),true,marks);
+ if(key==='swing'||key==='no_drag'){
+  let a=r.md_peaks,b=r.local_peaks;
+  stats=[['本机平均周期',f(r.local_period,4)+' s'],['MoorDyn 平均周期',f(r.md_period,4)+' s'],['本机首个正峰',f(b[0][1],3)+' mm'],['正峰最大差',num(r.checks.envelope_mm)+' mm']];
+  rows=rows.filter(z=>z[0]>=16);const signal=col(1,1000,.12);
+  pair('自由端横向摆动','相对停住后的拖点，正向为 +X。','mm',signal);
+  diff('横向位移差','同一时刻两条曲线之差，包含相位差。','mm',signal);
+  details='<h2>各次完整正向摆动的峰值</h2>'+table(['序号','MoorDyn 时刻 s','本机时刻 s','MoorDyn mm','本机 mm','幅值差 mm'],a.map(([t,v],i)=>[i+1,f(t,2),f(b[i][0],2),f(v,4),f(b[i][1],4),f(b[i][1]-v,4)]))+
+    '<p>周期按首末完整正峰的时间差除以其间周期数计算。只计完整的正向摆动。不同网格统计到的周期数可能不同，振幅衰减不等于单一模态阻尼比。</p>'
+ } else if(key==='tow'||key==='bend'){
+  marks=[13,15,16];stats=[['本机最大首段张力',f(Math.max(...r.parts.map(z=>z.local_peak)),5)+' N'],['阶段峰值最大差',num(r.checks.tow_peak_N*1000)+' mN'],['末端位置最大差',num(r.checks.tow_tip_mm)+' mm'],[key==='bend'?'本机最大曲率':'最大阶段张力均方根差',key==='bend'?f(r.local_curv,5)+' m⁻¹':num(r.checks.tow_tension_rms_N*1000)+' mN']];
+  pair('首段张力','竖线依次为加速结束、减速开始和停止。','N',col(5));
+  diff('首段张力差','同一时刻的差值，区别于各段最大值之差。','mN',col(5),1000);
+  pair('自由端水平位移','初始 X = 0。','m',col(1));
+  if(key==='bend')pair('最大曲率','沿缆内部节点的瞬时最大值，仅作趋势对照。','m⁻¹',col(11));
+  else diff('末端水平位移差','横向差值，未计入竖向误差。','mm',col(1),1000);
+  details='<h2>拖曳分阶段统计</h2>'+table(['阶段','MoorDyn 峰值 N','本机峰值 N','MoorDyn 峰时 s','本机峰时 s','张力均方根差 mN','末端最大差 mm'],r.parts.map((p,i)=>[['加速','匀速','减速','停止后'][i],f(p.md_peak,6),f(p.local_peak,6),f(p.md_time,3),f(p.local_time,3),f(p.rms*1000,4),f(p.distance,4)]))+'<p>相邻阶段均包含边界时刻；最大值落在阶段端点不代表出现局部波峰。末端差取 X、Z 合位移。</p>';
+  if(key==='bend')details+='<p>相对于各自 EI = 0 的对照，开启弯曲后，末端 X 的最大变化：MoorDyn '+f(r.md_EI_mm,3)+' mm，本机 '+f(r.local_EI_mm,3)+' mm。两者最大内点曲率分别为 '+f(r.md_curv,6)+'、'+f(r.local_curv,6)+' m⁻¹。</p>';
+ } else if(key==='payout'){
+  const last=r.stops.at(-1),s=r.stops[1];marks=r.events.map(e=>e[0]);
+  stats=[['本机释放 / 回收',r.events.length/2+' / '+r.events.length/2],['最大在水缆长',s.target+' m'],['本机最终缆长',rows.at(-1)[8]+' m'],['停缆支座力最大偏差',num(r.checks.payout_stop_N*1000)+' mN']];
+  pair('在水自然长度','灰色竖线为本机增删节点事件。','m',col(7));
+  pair('原始首段张力','两边首段长度不同，张力不在相同位置取值。','N',col(5));
+  pair('末端下沉深度','相对固定端，向下为正。','m',col(3,-1,-10));
+  diff('末端深度差','本机在输出时间上插值，位置含 CSV 舍入。','mm',col(3,-1,-10),1000);
+  details='<h2>三次静置末尾核对</h2>'+table(['时刻 s','缆长 m','MoorDyn 首段 m','本机首段 m','MoorDyn 张力 N','本机张力 N','MoorDyn 支座 N','本机支座 N'],r.stops.map(p=>[p.t,p.target,f(p.md_first,5),f(p.local_first,5),f(p.md_T,5),f(p.local_T,5),f(p.md_support,5),f(p.local_support,5)]))+
+  '<p>支座估算值 = 首段张力 + 首段一半的湿重。仅用于接近竖直静止的这三帧，取停缆结束前最后一帧，不替代动态支座反力。行程同时核对两边与给定速度积分，事件处首段张力不跨事件线性插值。</p><p>本机事件：'+r.events.map(e=>f(e[0],3)+' s '+(e[1]==='release'?'释放':'回收')).join('，')+'。MoorDyn 段数不变。</p>'
+ } else {
+  const series=I.filter(z=>z.n===r.n),fine=series.at(-1);
+  stats=[['本机碰底峰值',f(r.local_peak_N,5)+' N'],['MoorDyn 碰底峰值',f(r.md_peak_N,5)+' N'],['主试验峰值差',f(r.checks.bed_peak_N,5)+' N'],['静力理论支承',f(r.ref,5)+' N']];
+  const all=col(9);
+  const early=all.filter(p=>p[0]<=.25).map(p=>[p[0]*1000,p[1],p[2]]);
+  X='时间 · ms';
+  pair('主试验 · 前 250 ms','当前网格与步长，每 1 ms 记录一次接触力。','N',early);
+  diff('接触力差 · 前 250 ms','正值表示本机接触力更大。','N',early);
+  pair('补充复测 · 细时间步','相同网格，步长 '+fine.step_ms+' ms，每步记录。','N',fine.chart);
+  X='时间 · s';pair('主试验 · 16 秒全程','长期支承力相近，不代表瞬态峰值相同。','N',all);
+  details='<h2>触底复测 · 每一步均输出</h2><p>以下只比较前 0.25 s，不外推到 16 s 全程。网格保持 '+3/r.n+' m。相邻时间步之间的峰值变化也需要检查。</p>'+
+  table(['步长 ms','MoorDyn 峰值 N','本机峰值 N','峰值差 N','MoorDyn 峰时 ms','本机峰时 ms','MoorDyn 冲量 N·s','本机冲量 N·s'],series.map(p=>[p.step_ms,f(p.md_peak_N,6),f(p.local_peak_N,6),f(p.gap_N,6),p.md_peak_ms.toFixed(4),p.local_peak_ms.toFixed(4),f(p.md_impulse_Ns,6),f(p.local_impulse_Ns,6)]))+
+  '<p>主试验首次触底：MoorDyn '+r.md_contact_ms+' ms，本机 '+r.local_contact_ms+' ms；16 s 末接触力分别为 '+f(r.md_final_N,7)+'、'+f(r.local_final_N,7)+' N。接触弹簧等效刚度为 3000 N/m，MoorDyn 床面刚度除以直径与半段长度的乘积进行换算。这个等效关系只适用于单端点触底。</p>'
+ }
+ $('stats').innerHTML=stats.map(z=>'<div><small>'+z[0]+'</small><b>'+z[1]+'</b></div>').join('');
+ $('read').textContent=labels[key]+'　/　'+desc(r)+'　/　'+(r.failed.length?'主验证超限：'+r.failed.map(k=>metric[k]).join('，'):'主验证通过');
+ $('detail').innerHTML=details+'<h2>当前组合的判定依据</h2>'+table(['检查量','实测差异','筛查上限','状态'],Object.entries(r.checks).map(([k,v])=>[metric[k],num(v),L[k],v<=L[k]?'通过':'超限']));
+}
+window.onresize=()=>requestAnimationFrame(render);render();
+</script></html>

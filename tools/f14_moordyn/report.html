@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>定长湿缆对照验证 | MoorDyn 与本机求解器</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8f9;color:#172d31;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1260px;margin:auto;padding:24px 32px}
+header{background:#133e40;color:#fff}
+header>div{padding-block:28px 32px}
+header span{font:600 13px system-ui;color:#a8ebda}
+header p{margin:5px 0;color:#daece9}
+h1{font-size:29px;line-height:1.35;margin:8px 0}
+h2{font-size:21px;line-height:1.4;margin:28px 0 12px}
+h3{font-size:16px;margin:0}
+p{margin:6px 0}
+strong{font-weight:650}
+#failure{border-left:4px solid #ce742f;padding:12px 15px;background:#fff1dc;color:#804314;margin-bottom:20px}
+nav,.ctrl,.legend,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+nav{justify-content:space-between;border-bottom:1px solid #c7d7d8;padding-bottom:16px}
+button,select{font:inherit;cursor:pointer;border:1px solid #b8ccce;border-radius:5px;color:#153e40;background:white;padding:6px 10px;height:39px;max-width:100%}
+button[aria-pressed=true]{background:#006f64;border-color:#006f64;color:white}
+label{font-size:14px;color:#486165;display:flex;align-items:center;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0;gap:16px}
+.stats span{color:#486165;font-size:13px}
+.stats b{display:block;font-size:24px;line-height:1.5;font-weight:650}
+small,.muted,figcaption{font-size:13px;color:#526b70}
+.legend{margin-bottom:12px;font-size:14px}
+.legend span:before{content:"";display:inline-block;margin:0 8px 4px 0;width:25px;border-top:3px solid #087f78}
+.legend span:nth-child(2):before{border-top:3px dashed #c65c16}
+.legend span:nth-child(3):before{border-top:3px dotted #6145ad}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{margin:0;background:white;border:1px solid #d3e0e0;border-radius:6px;padding:16px 18px;min-width:0}
+canvas{width:100%;height:282px;display:block;touch-action:pan-y}
+#missing{padding:24px 0;color:#8b4319}
+#read{font-size:14px;color:#2e4951;background:#e5efef;padding:9px 12px;margin:12px 0}
+.wrap{overflow-x:auto;background:white;border:1px solid #d3e0e0}
+table{font-size:14px;border-collapse:collapse;white-space:nowrap;width:100%;text-align:right}
+th{color:#416267;background:#eaf1f2;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid #e5ecec}
+th:first-child,td:first-child{text-align:left}
+tr.sel{background:#e0f6ef}
+tr.bad{background:#fff3e7;color:#96450d}
+td a{display:block;color:inherit;text-decoration:underline;text-decoration-color:#9cb9b7;text-underline-offset:3px}
+.note{color:#466166;line-height:1.75;font-size:14px}
+dl{display:grid;grid-template-columns:160px auto;font-size:14px}
+dt,dd{margin:0;padding:8px 0;border-bottom:1px solid #d4e0e0;overflow-wrap:anywhere}
+dt{font-weight:600}
+a{color:#006b64}
+footer{border-top:1px solid #cedcde;padding:16px 0;margin-top:22px;font-size:13px}
+@media(max-width:820px){.stats{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}main,header>div{padding:18px 15px}figure{padding:12px}h1{font-size:23px}.stats b{font-size:20px}.tools{gap:8px}dl{grid-template-columns:110px auto}}
+@media(max-width:440px){.stats b{font-size:18px}.ctrl{gap:6px}button,select{font-size:14px}canvas{height:244px}.stats{gap:10px}}
+@media print{body{background:white}header{color:#153e40;background:white}header p,header span{color:#23464e}figure,tr{break-inside:avoid}.wrap{overflow:visible}th,td{padding:4px;font-size:10px}}
+</style>
+<header><div><span>F14-1 · F14-2 · F14-4　/　独立求解器对照</span>
+<h1>定长湿缆：静水悬垂与均匀来流</h1>
+<p id="summary"></p></div></header>
+<main>
+<div id="failure"></div>
+<nav id="focus">
+<div class="ctrl"><button id="still">静水悬垂</button><button id="flow">均匀来流 0.30 m/s</button></div>
+<div class="tools">
+<label>本机单元<select id="model"></select></label>
+<label>网格<select id="n"><option value="6">0.50 m</option><option value="12" selected>0.25 m</option><option value="24">0.125 m</option></select></label>
+<label>步长<select id="dt"><option value="0.00025">0.25 ms</option><option value="0.000125" selected>0.125 ms</option></select></label>
+</div></nav>
+<section id="missing" hidden></section>
+<section id="result">
+<div class="stats" id="stats"></div>
+<div class="legend"><span>MoorDyn-C 实线</span><span id="local"></span><span>平衡理论值</span></div>
+<div class="charts">
+<figure><h3>末帧缆形 · 相对固定端</h3><figcaption>横轴为顺流位移，纵轴为向下深度，比例相同。</figcaption><canvas id="shape"></canvas></figure>
+<figure><h3>末帧轴向张力 · 各段中点</h3><figcaption>沿未伸长缆长取样。首个点不在支座，末点也不在自由端。</figcaption><canvas id="force"></canvas></figure>
+<figure><h3>缆形差值 · 同一材料位置</h3><figcaption>两组三维坐标的距离。直线单元坐标输出存在舍入。</figcaption><canvas id="gap"></canvas></figure>
+<figure><h3>张力差值 · 同一段中点</h3><figcaption>本机减 MoorDyn；正值代表本机更高。1 mN = 0.001 N。</figcaption><canvas id="delta"></canvas></figure>
+<figure><h3 id="traceTitle"></h3><figcaption>全程记录，最后 5 秒作为稳定性检查窗口。</figcaption><canvas id="trace"></canvas></figure>
+<figure><h3>首段张力 · 启动至稳定</h3><figcaption>每 50 ms 一帧。图上峰值不代表未采样时刻的峰值。</figcaption><canvas id="tension"></canvas></figure>
+<figure><h3>首段张力 · 前 5 秒</h3><figcaption>两侧从竖直、无预张力状态起算，此处展示采样帧。</figcaption><canvas id="early"></canvas></figure>
+<figure><h3>首段张力差 · 全程</h3><figcaption>本机减 MoorDyn。注意启动时段与末帧的差别。</figcaption><canvas id="change"></canvas></figure>
+</div>
+<div id="read" aria-live="polite"></div>
+<p class="note" id="detail"></p>
+</section>
+<h2 id="gridTitle"></h2>
+<p class="note">表中位置差取全缆节点最大值，张力差取所有单元中点最大绝对值。推荐同时核对误差与稳态性。</p>
+<div class="wrap"><table><thead><tr><th>本机单元</th><th>网格 m</th><th>步长 ms</th><th>末端 X m</th><th>末端 Z m</th><th>首段 N</th><th>位置差 mm</th><th>张力差 mN</th><th>结论</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" id="gridNote"></p>
+<h2>如何判断结果</h2>
+<p id="limits"></p>
+<p>静水下整根缆湿重 3 N，固定端分担半个单元的湿重。网格 0.25 m 时，支座承担 3 N，首段中点为 2.875 N，末段中点为 0.125 N。网格改变时，首段的测量位置随之改变。不可把不同网格首段张力之差直接当成误差。</p>
+<p>在均匀来流中，整根缆没有附加末端载荷或接触。若直线平衡时缆与竖直方向夹角为 θ，则法向平衡为 w sinθ = ½ρCₙDU² cos²θ；切向单位载荷 q = w cosθ + ½ρCₜπDU² sin²θ。按未伸长坐标 s，张力为 q(L−s)，总伸长量为 qL²/(2EA)。这些公式只供独立核对，未用于初始化或推进。</p>
+<p id="refInfo"></p>
+<h2>物理参数与可复核范围</h2>
+<dl id="info"></dl>
+<footer><a href="metrics.csv">全部指标 CSV</a>　<a href="manifest.json">输入与运行清单</a>　<a href="comparison.json">图表原始数据</a>　<a href="https://pypi.org/project/moordyn/2.7.2/">MoorDyn-C 2.7.2</a>　<a href="https://github.com/FloatingArrayDesign/MoorDyn/blob/v2.7.2/source/Line.cpp">水动力实现</a></footer>
+</main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id), P=data.parameters,groups=data.groups,limits=data.limits;
+const names={'moor':'MoorDyn-C','centerline-lumped':'集中质量线','der-axial':'纯轴向 DER','der-axial-bending':'带弯曲 DER（EI=0）','quadratic-rod':'二次曲线杆'};
+const states={pass:'通过',out:'超差',unsettled:'未稳定',failed:'未算完'};
+const all=groups.flatMap(g=>g.runs),local=all.filter(r=>r.model!='moor'),bad=local.filter(r=>r.status!='pass');
+const color=['#087f78','#c65c16','#6145ad'],fmt=(v,n=5)=>Number(v).toFixed(n);
+const num=v=>Math.abs(v)<1e-12?'0':Math.abs(v)<.0001?Number(v).toExponential(2):String(Number(v.toPrecision(4)));
+let flow=.3;
+$('summary').textContent='共 '+all.length+' 次独立计算，其中 '+(all.length-local.length)+' 次为 MoorDyn 参考。'+local.length+' 组本机对照中，'+(local.length-bad.length)+' 组通过，'+bad.length+' 组待处理。验收范围为最终静力平衡。';
+$('failure').hidden=!bad.length;
+function issue(r){
+ const why=r.error?.includes('iteration limit=100')?'隐式内力迭代达到 100 次上限':states[r.status];
+ const rerun=local.find(o=>o.model===r.model&&r.u===o.u&&r.n===o.n&&o.dt===r.dt/2&&o.status==='pass');
+ return (r.u?'来流':'静水')+' · '+names[r.model]+'，网格 '+P.length/r.n+' m，步长 '+r.dt*1000+' ms：'+why+(r.stop!=null?'，最后通过时刻 '+r.stop+' s':'')+'。'+(rerun?'步长减半至 '+rerun.dt*1000+' ms 后，完成 '+rerun.end+' s 并通过对照。':'')
+}
+$('failure').textContent=bad.map(issue).join(' ');
+$('limits').textContent='本次筛查标准（非工程认证）：最后 '+limits.window_s+' 秒内，各节点相对末帧的最大位移 ≤ '+limits.drift_mm+' mm，各段中点张力极差 ≤ '+limits.swing_n+' N。末帧相对 MoorDyn 和平衡理论值均须满足：静水位置差 ≤ '+limits.still_position_mm+' mm、来流位置差 ≤ '+limits.current_position_mm+' mm，张力差 ≤ '+limits.tension_n+' N。MoorDyn 也独立核对理论值。';
+const theory=groups.find(g=>g.u).ref;
+$('refInfo').textContent='理论预期：静水竖直伸长 0.450 mm；来流平衡偏角 '+fmt(theory.angle,3)+'°，末端 X = '+fmt(theory.pos.at(-1)[0],6)+' m，Z = '+fmt(theory.pos.at(-1)[2],6)+' m，总伸长 '+fmt(theory.extension,4)+' mm。';
+const info=[
+['工况','定长 '+P.length+' m，初始竖直、上端固定、下端自由，全浸没。静水 40 s；均匀流沿 +X，80 s。无海床接触、无波浪、无收放、无额外末端力。'],
+['质量与浮力','线密度 '+P.mass+' kg/m，湿重 '+P.wet+' N/m，直径 '+fmt(P.d*1000,8)+' mm。MoorDyn 由质量和排水体积计算湿重，本机直接指定湿重。水密度 '+P.rho+' kg/m³，g = '+P.g+' m/s²。'],
+['材料与水动力','EA = '+P.EA+' N，只受拉，EI = 0。法向 / 切向阻力系数 '+P.Cd_n+' / '+P.Cd_t+'，附加质量系数 '+P.Ca_n+' / '+P.Ca_t+'。不加人工线性阻尼或轴向材料阻尼。'],
+['时间与离散','MoorDyn：隐式欧拉，每步 6 次迭代。集中质量线与 DER：节点质量、IMEX；二次曲线杆：一致质量、逐点应变、隐式求解。直线单元与 MoorDyn 固定端 z = −10 m，二次杆以固定端为原点；统一比较相对坐标。'],
+['张力读数','MoorDyn 沿线张力取全精度节点间长度换算的弹性张力，末帧首段用其原生端点张力独立核对。时程用原生端点读数。本机直线单元用边张力，二次杆用每跨中点，不用支座张力。'],
+['精度限制','本机直线单元 CSV 的绝对 Z 坐标约每 0.1 mm 一档，单个坐标舍入可达约 0.05 mm，跨档变化不能直接解释为真实振动。微小张力差也受 CSV 精度限制。'],
+['尚未覆盖','定长湿缆二次杆不支持非零流速，未计为来流测试。带弯曲 DER 本次只检验 EI=0 退化。两组平衡缆形均为直线，不能据此证明复杂弯曲、收放或瞬态峰值准确。'],
+['可复现标识',data.solver+' · SHA-256 '+data.sha256+' · MoorDyn '+data.moordyn+' · Python '+data.python.split(' ')[0]]];
+$('info').innerHTML=info.map(v=>'<dt>'+v[0]+'</dt><dd>'+v[1]+'</dd>').join('');
+function chart(id, series, xlabel, ylabel, kind='linear'){
+ const el=$(id),w=el.clientWidth,h=el.clientHeight,ratio=window.devicePixelRatio||1;
+ el.width=w*ratio;el.height=h*ratio;
+ const c=el.getContext('2d');c.scale(ratio,ratio);
+ const flat=series.flat(), xs=flat.map(p=>p[0]), ys=flat.map(p=>p[1]);
+ let x0=0,x1=Math.max(...xs),y0=Math.min(0,...ys),y1=Math.max(0,...ys);
+ const left=w<390?64:78,right=w-12,top=29,bottom=h-38;
+ const width=right-left,height=bottom-top;
+ if(kind=='shape'){
+   const pad=Math.max((x1+.15)/width,(y1+.15)/height);
+   x0=(x1-pad*width)/2; x1=x0+pad*width;
+   y0=(y1-pad*height)/2;y1=y0+pad*height;
+ }else{
+   if(kind=='profile')x1=P.length;
+   const padding=Math.max((y1-y0)*.08,1e-8);
+   y1+=padding;
+   if(y0<0)y0-=padding;
+ }
+ const px=x=>left+(x-x0)/(x1-x0)*width;
+ const py=y=>kind=='shape'?top+(y-y0)/(y1-y0)*height:bottom-(y-y0)/(y1-y0)*height;
+ c.font='12px system-ui,Microsoft YaHei';c.fillStyle='#47636a';c.fillText(ylabel,3,14);
+ c.textAlign='center';c.fillText(xlabel,(left+right)/2,h-4);
+ c.lineWidth=1;c.strokeStyle='#dce6e7';
+ const tick=v=>Math.abs(v)<1e-13?'0':Math.abs(v)<.001?v.toExponential(1):String(+v.toPrecision(3));
+ for(let i=0;i<=4;i++){
+   const x=x0+i*(x1-x0)/4,y=y0+i*(y1-y0)/4;
+   c.beginPath();c.moveTo(px(x),top);c.lineTo(px(x),bottom);c.moveTo(left,py(y));c.lineTo(right,py(y));c.stroke();
+   c.textAlign='right';c.fillText(tick(y),left-7,py(y)+4);
+   c.textAlign=i===4?'right':'center';c.fillText(tick(x),px(x),bottom+16);
+ }
+ if(y0<0&&kind!='shape'){c.strokeStyle='#7a989c';c.beginPath();c.moveTo(left,py(0));c.lineTo(right,py(0));c.stroke()}
+ const draw=(arr,j)=>{
+   c.lineWidth=j===0&&series.length>1?3.6:2.1;c.strokeStyle=color[j];c.fillStyle=color[j];
+   c.setLineDash([[],[8,6],[2,5]][j]);c.beginPath();
+   arr.forEach(([x,y],i)=>i?c.lineTo(px(x),py(y)):c.moveTo(px(x),py(y)));c.stroke();
+   c.setLineDash([]);
+   if(arr.length<40&&j!==2)arr.forEach(([x,y],i)=>{
+     c.beginPath();c.arc(px(x),py(y),j===0&&series.length>1?3.6:2.3,0,Math.PI*2);c.fill()});
+ };
+ series.forEach(draw);
+ const show=e=>{
+   const x=e.clientX-el.getBoundingClientRect().left,y=e.clientY-el.getBoundingClientRect().top;
+   let best=Infinity,idx=0;
+   series[0].forEach((p,i)=>{const d=Math.abs(px(p[0])-x)+(kind=='shape'?Math.abs(py(p[1])-y):0);
+    if(d<best){idx=i;best=d}});
+   const lead=kind=='shape'?'距口 '+num(idx*P.length/(series[0].length-1))+' m':xlabel+'：'+num(series[0][idx][0]);
+   const obj=series.map((a,j)=>{
+     const p=a[idx];
+     return (series.length===1?ylabel.split(' · ')[0]:['MoorDyn','本机','理论'][j])+'：'+(kind=='shape'?'X '+fmt(p[0],6)+' m，深度 '+fmt(p[1],6)+' m':(series.length===1?num(p[1]):fmt(p[1],6))+' '+ylabel.split(' · ').at(-1))
+   });
+   $('read').textContent=lead+'　'+obj.join('　 /　');
+ };
+ el.onpointermove=show;el.onclick=show;
+}
+function draw(){
+ const n=+$('n').value,dt=+$('dt').value,model=$('model').value;
+ const g=groups.find(g=>g.n===n&&g.dt===dt&&g.u===flow);
+ const local=g.runs.find(r=>r.model===model),md=g.runs[0],r=g.ref;
+ $('gridTitle').textContent=(flow?'均匀来流':'静水悬垂')+' · 全部对照结果';
+ $('gridNote').textContent='点击单元名称查看对应图表。'+(flow?'定长二次曲线杆不支持本组来流，未参与。':'二次杆在本组按跨中点比较，而不是端点。');
+ $('rows').replaceChildren();
+ groups.filter(a=>a.u===flow).sort((a,b)=>a.n-b.n||b.dt-a.dt).forEach(a=>a.runs.slice(1).forEach(s=>{
+   const row=$('rows').insertRow();
+   row.className=s.status!=='pass'?'bad':s===local?'sel':'';
+   const link=document.createElement('a');link.href='#focus';link.textContent=names[s.model];
+   link.onclick=()=>{$('model').value=s.model;$('dt').value=s.dt;$('n').value=s.n;draw()};
+   row.insertCell().append(link);
+   const values=s.rc?['—','—','—','—','—']:[fmt(s.tip_x_m),fmt(s.tip_z_m),fmt(s.first_n),num(s.md_mm),num(s.md_n*1000)];
+   [P.length/s.n,s.dt*1000,...values,states[s.status]].forEach(v=>row.insertCell().textContent=v);
+ }));
+ $('missing').hidden=!local.rc;$('result').hidden=!!local.rc;
+ if(local.rc){$('missing').textContent=issue(local)+' 此组没有末帧，不用其他组数据补线。';return}
+ $('local').textContent=names[model]+' 虚线';
+ const list=[['本机末端 X · m',fmt(local.tip_x_m),'MoorDyn '+fmt(md.tip_x_m)],['本机首段张力 · N',fmt(local.first_n),'MoorDyn '+fmt(md.first_n)],['最大位置差 · mm',num(local.md_mm),'节点坐标差的模'],['最大张力差 · mN',num(local.md_n*1000),'同段中点绝对差']];
+ $('stats').innerHTML=list.map(([title,v,caption])=>'<div><span>'+title+'</span><b>'+v+'</b><small>'+caption+'</small></div>').join('');
+ const sel=[md,local,r];
+ chart('shape',sel.map(s=>s.pos.map(p=>[p[0],-p[2]])),'顺流方向 X · m','深度 · m','shape');
+ chart('force',sel.map(s=>s.ten.map((v,i)=>[(i+.5)*P.length/n,v])),'距固定端 · m','张力 · N','profile');
+ chart('gap',[local.pos.map((p,i)=>[i*P.length/n,1000*Math.hypot(...p.map((v,j)=>v-md.pos[i][j]))])],'距固定端 · m','位置差 · mm','profile');
+ chart('delta',[local.ten.map((v,i)=>[(i+.5)*P.length/n,1000*(v-md.ten[i])])],'距固定端 · m','张力差 · mN','profile');
+ $('traceTitle').textContent=flow?'自由端水平位移 · 启动至稳定':'自由端相对初始位置的下沉量';
+ const h=sel.slice(0,2);
+ chart('trace',h.map(s=>s.history.map(p=>[p[0],flow?p[1]:(-p[2]-P.length)*1000])),'时间 · s',flow?'水平位移 · m':'沉降 · mm');
+ chart('tension',h.map(s=>s.history.map(p=>[p[0],p[3]])),'时间 · s','张力 · N');
+ chart('early',h.map(s=>s.history.filter(p=>p[0]<=5).map(p=>[p[0],p[3]])),'时间 · s','张力 · N');
+ chart('change',[local.history.map((p,i)=>[p[0],p[3]-md.history[i][3]])],'时间 · s','张力差 · N');
+ $('read').textContent='末帧 '+local.end+' s　/　首段中点距固定端 '+P.length/(2*n)+' m　/　理论张力 '+fmt(r.ten[0],6)+' N';
+ $('detail').textContent='本机 / MoorDyn 最后 5 s 最大位置漂移：'+num(local.drift_mm)+' / '+num(md.drift_mm)+' mm；最大分段张力极差：'+num(local.swing_n*1000)+' / '+num(md.swing_n*1000)+' mN。全程采样中，末端位置最大差 '+num(local.history_mm)+' mm，首段张力最大差 '+num(local.history_n)+' N（'+fmt(local.gap_time_s,2)+' s）。启动过程只作观察，不按末帧门槛判定。';
+}
+function selectFlow(u){
+ flow=u;
+ $('still').setAttribute('aria-pressed',!u);$('flow').setAttribute('aria-pressed',!!u);
+ const old=$('model').value;
+ $('model').replaceChildren(...Object.entries(names).filter(([k])=>k!='moor'&&(!u||k!='quadratic-rod')).map(([k,v])=>new Option(v,k)));
+ if([...$('model').options].some(o=>o.value===old))$('model').value=old;
+ draw();
+}
+$('still').onclick=()=>selectFlow(0);$('flow').onclick=()=>selectFlow(.3);
+['model','dt','n'].forEach(id=>$(id).onchange=draw);
+window.onresize=()=>requestAnimationFrame(draw);
+selectFlow(.3);
+</script></html>

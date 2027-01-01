@@ -1,0 +1,8 @@
+{
+  "schema": 1, "id": "mesh-study", "workflow_version": 1, "approval": "plan",
+  "steps": [
+    {"id": "variants", "operation": "scan.prepare", "operation_version": 1},
+    {"id": "solve", "operation": "batch.submit", "operation_version": 1},
+    {"id": "analyze", "operation": "batch.mesh_peaks", "operation_version": 1}
+  ]
+}

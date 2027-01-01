@@ -1,0 +1,169 @@
+[
+  {
+    "id": "case-setup",
+    "version": 1,
+    "title": "从基准建立对照",
+    "aliases": [
+      "建模",
+      "新建",
+      "副本",
+      "对照",
+      "定长",
+      "来流",
+      "修改"
+    ],
+    "checks": [
+      "inputs",
+      "binding"
+    ],
+    "suggested_tools": [
+      "validate_case",
+      "update_parameters"
+    ]
+  },
+  {
+    "id": "element-selection",
+    "version": 1,
+    "title": "缆索单元选型",
+    "aliases": ["单元类型","单元种类","缆索单元","缆单元","单元选型","选单元","什么单元","几种单元","哪种单元","单元怎么选","单元如何选","选什么单元","单元有哪些","单元模型","直线单元","二次曲线杆","centerline-lumped","der-axial","quadratic-rod"],
+    "checks": ["inputs","events","bed"],
+    "suggested_tools": []
+  },
+  {
+    "id": "wet-cycle",
+    "version": 1,
+    "title": "湿缆收放与停缆",
+    "aliases": [
+      "放缆",
+      "收缆",
+      "停缆",
+      "回收节点",
+      "释放节点",
+      "收放",
+      "三放",
+      "三收",
+      "往返",
+      "湿缆",
+      "f02"
+    ],
+    "checks": [
+      "travel",
+      "holds",
+      "binding",
+      "events"
+    ],
+    "suggested_tools": [
+      "validate_case",
+      "get_run_input"
+    ]
+  },
+  {
+    "id": "seabed-contact",
+    "version": 1,
+    "title": "海床接触与摩擦",
+    "aliases": [
+      "触底",
+      "海床",
+      "平床",
+      "摩擦",
+      "地形",
+      "坡面",
+      "接触"
+    ],
+    "checks": [
+      "bed",
+      "assets"
+    ],
+    "suggested_tools": [
+      "validate_case",
+      "get_run_input"
+    ]
+  },
+  {
+    "id": "platform-motion",
+    "version": 1,
+    "title": "给定平台运动",
+    "aliases": [
+      "平台",
+      "船体",
+      "升沉",
+      "力臂",
+      "姿态",
+      "f05"
+    ],
+    "checks": [
+      "pose",
+      "holds"
+    ],
+    "suggested_tools": [
+      "validate_case",
+      "get_run_input"
+    ]
+  },
+  {
+    "id": "review-motion",
+    "version": 1,
+    "title": "缆形与节点位移",
+    "aliases": ["缆形", "节点位移", "末端下沉", "材料位移"],
+    "checks": ["binding", "events"],
+    "suggested_tools": ["review_shape", "review_displacement"]
+  },
+  {
+    "id": "review-energy",
+    "version": 1,
+    "title": "材料能量收支",
+    "aliases": ["能量收支", "能量残差", "外功", "能量守恒"],
+    "checks": ["travel", "events"],
+    "suggested_tools": ["review_energy"]
+  },
+  {
+    "id": "review-mesh",
+    "version": 1,
+    "workflow_version": 1,
+    "title": "网格收敛性",
+    "aliases": ["网格收敛", "加密趋势", "观测阶"],
+    "checks": ["inputs", "binding"],
+    "suggested_tools": ["review_mesh"]
+  },
+  {
+    "id": "remesh-cable",
+    "version": 1,
+    "workflow_version": 1,
+    "title": "网格重划与载荷重绑",
+    "aliases": ["重划网格与载荷重绑", "网格重划", "载荷重绑", "载荷重新绑定", "均分缆索"],
+    "checks": ["inputs", "binding", "assets"],
+    "suggested_tools": []
+  },
+  {
+    "id": "mesh-study",
+    "version": 1,
+    "workflow_version": 1,
+    "title": "网格收敛性后台计算",
+    "aliases": ["后台网格扫描", "网格收敛性计算", "新建网格对照"],
+    "checks": ["inputs", "binding", "sampling"],
+    "suggested_tools": []
+  },
+  {
+    "id": "compare-peaks",
+    "version": 1,
+    "title": "张力峰值核对",
+    "aliases": [
+      "峰值",
+      "波峰",
+      "张力峰",
+      "启动峰",
+      "峰高",
+      "峰时",
+      "最大张力"
+    ],
+    "checks": [
+      "sampling",
+      "events"
+    ],
+    "suggested_tools": [
+      "get_run_input",
+      "get_tension_history",
+      "review_tension"
+    ]
+  }
+]

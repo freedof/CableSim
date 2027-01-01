@@ -1,0 +1,27 @@
+{
+  "time": {"dt": 0.0005, "t_end": 3},
+  "geometry": {"line_length": 1, "ds": 0.5, "initial": {"kind": "horizontal-x"}},
+  "model": {"element": "der-axial", "integrator": "imex-axial"},
+  "environment": {
+    "water": {"rho": 1025, "current": {"kind": "constant", "velocity": [0, 0, 0]}},
+    "seabed": {"enabled": true, "z": -0.01}
+  },
+  "contact": {"normal": {"stiffness": 4000, "damping": 15},
+              "friction": {"enabled": true, "static_coefficient": 0.6, "dynamic_coefficient": 0.4}},
+  "loads": {"nodal_forces": [
+    {"node": 1, "force": [0, 0.04, 0], "time_function": {"kind": "ramp", "t0": 1, "t1": 1.2, "start_scale": 0, "end_scale": 1}},
+    {"node": 2, "force": [0, 0.06, 0], "time_function": {"kind": "ramp", "t0": 1, "t1": 1.2, "start_scale": 0, "end_scale": 1}},
+    {"node": 2, "force": [0, 0.16, 0], "time_function": {"kind": "ramp", "t0": 2, "t1": 2.2, "start_scale": 0, "end_scale": 1}}
+  ]},
+  "line": {"mass_per_length": 0.5, "wet_weight_per_length": 1, "diameter": 0.02,
+           "EA": 1000, "EI": 0, "Cd_n": 1.2, "Cd_t": 0.05, "added_mass_enabled": true,
+           "Ca_n": 1, "Ca_t": 0.25, "damping_per_length": 1},
+  "topology": {"kind": "payout-retrieval", "payout_retrieval": {
+    "initial_first_edge_length": 0.5, "min_first_edge_length": 0.1,
+    "material_transport_enabled": true, "bidirectional_transport_enabled": true,
+    "event_substepping_enabled": true, "water_collinear_events_enabled": false,
+    "speed": 0.01, "speed_time_function": {"kind": "piecewise-linear",
+      "points": [[0,0],[0.25,0],[0.5,1],[0.75,0],[3,0]]}
+  }},
+  "output": {"history_interval": 10}
+}

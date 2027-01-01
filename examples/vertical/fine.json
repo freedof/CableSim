@@ -1,0 +1,64 @@
+{
+  "time": {
+    "dt": 0.0005,
+    "t_end": 5
+  },
+  "output": {
+    "history_interval": 20
+  },
+  "geometry": {
+    "line_length": 10,
+    "ds": 0.5,
+    "initial": {
+      "kind": "vertical-down"
+    }
+  },
+  "model": {
+    "element": "der-axial",
+    "integrator": "imex-axial",
+    "compression": "tension-only"
+  },
+  "topology": {
+    "kind": "fixed-length"
+  },
+  "line": {
+    "EI": 0,
+    "mass_per_length": 1,
+    "wet_weight_per_length": 1,
+    "diameter": 0.05,
+    "EA": 10000,
+    "damping_per_length": 1,
+    "Cd_n": 1.2,
+    "Cd_t": 0.05,
+    "added_mass_enabled": false
+  },
+  "boundary": {
+    "kind": "fixed",
+    "tow_point": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": {
+        "kind": "fixed"
+      }
+    }
+  },
+  "environment": {
+    "water": {
+      "rho": 1025,
+      "current": {
+        "kind": "constant",
+        "velocity": [
+          0.5,
+          0,
+          0
+        ]
+      }
+    },
+    "seabed": {
+      "enabled": false
+    }
+  }
+}

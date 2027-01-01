@@ -1,0 +1,13 @@
+{
+  "time": {"dt": 0.001, "t_end": 1},
+  "model": {"element": "der-axial", "integrator": "imex-axial"},
+  "geometry": {"line_length": 3, "ds": 0.5, "initial": {"kind": "horizontal-x"}},
+  "line": {"mass_per_length": 0.5, "wet_weight_per_length": 1, "EA": 10000, "EI": 0},
+  "boundary": {"tow_point": {"motion": {
+    "kind": "platform-pose", "offset_body": [0.5,0.25,0], "samples": [
+      {"time": 0, "position": [1,-2,0.25], "rpy_rad": [0,0,0]},
+      {"time": 1, "position": [1.125,-2,0.1875], "rpy_rad": [0,0,0]}
+    ]
+  }}},
+  "output": {"history_interval": 10}
+}

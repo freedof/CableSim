@@ -1,0 +1,31 @@
+{
+  "time": {"dt": 0.0025, "t_end": 64},
+  "model": {"element": "der-axial", "integrator": "imex-axial"},
+  "geometry": {"line_length": 1.5, "ds": 0.25, "initial": {"kind": "horizontal-x", "tip_offset": [0.0136, 0, 0]}},
+  "topology": {
+    "kind": "payout-retrieval",
+    "payout_retrieval": {
+      "initial_first_edge_length": 0.11, "min_first_edge_length": 0.10,
+      "release_split_policy": "load-balanced",
+      "material_transport_enabled": true, "bidirectional_transport_enabled": true,
+      "tension_control": {
+        "target": 2.0, "kp": 0.045, "ki": 0.008, "period": 0.05,
+        "filter_time": 0.10, "deadband": 0.005,
+        "max_speed": 0.08, "max_acceleration": 0.20,
+        "min_length": 1.10, "max_length": 2.00
+      }
+    }
+  },
+  "line": {
+    "mass_per_length": 0.5, "wet_weight_per_length": 0, "EA": 200, "EI": 0,
+    "diameter": 0.05, "Cd_n": 0, "Cd_t": 0, "damping_per_length": 2
+  },
+  "loads": {
+    "spring_dampers": [{"node": 6, "anchor": [1.4236, 0, 0], "stiffness": 40, "damping": 3}],
+    "nodal_forces": [
+      {"node": 6, "force": [1, 0, 0], "time_function": {"kind": "ramp", "t0": 2, "t1": 3, "start_scale": 0, "end_scale": 1}},
+      {"node": 6, "force": [-1, 0, 0], "time_function": {"kind": "ramp", "t0": 33, "t1": 34, "start_scale": 0, "end_scale": 1}}
+    ]
+  },
+  "output": {"history_interval": 4}
+}

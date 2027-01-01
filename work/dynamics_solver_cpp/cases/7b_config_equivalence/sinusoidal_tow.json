@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "time": {
+    "dt": 0.01,
+    "t_end": 20.0,
+    "history_interval": 200
+  },
+  "model": {
+    "element": "der-axial",
+    "integrator": "imex-axial",
+    "compression": "linear"
+  },
+  "geometry": {
+    "line_length": 5.0,
+    "ds": 0.25,
+    "initial": {
+      "kind": "horizontal-x"
+    }
+  },
+  "boundary": {
+    "kind": "prescribed-motion",
+    "tow_point": {
+      "position": [0, 0, 0],
+      "motion": {
+        "kind": "sinusoidal",
+        "amplitude": [0.2, 0, 0],
+        "frequency_hz": 0.05,
+        "phase": 0
+      }
+    }
+  },
+  "environment": {
+    "water": {
+      "rho": 1025.0,
+      "current": {
+        "kind": "constant",
+        "velocity": [0.0, 0, 0]
+      }
+    },
+    "seabed": {
+      "enabled": false
+    }
+  },
+  "line": {
+    "mass_per_length": 1.0,
+    "wet_weight_per_length": 1.0,
+    "diameter": 0.05,
+    "EA": 100000.0,
+    "EI": 0.0,
+    "Cd_n": 1.2,
+    "Cd_t": 0.05,
+    "damping_per_length": 4.0
+  },
+  "output": {
+    "directory": "work/dynamics_solver_cpp/run_7b_config_equivalence/sinusoidal_tow_config"
+  }
+}

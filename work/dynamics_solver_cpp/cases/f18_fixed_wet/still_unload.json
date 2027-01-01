@@ -1,0 +1,13 @@
+{
+  "time": {"dt": 0.000625, "t_end": 70, "max_steps": 112010},
+  "model": {"element": "der-axial-bending-bilinear", "compression_ratio": 0.1, "mass_discretization": "consistent", "integrator": "imex-axial", "imex_axial_nonlinear_enabled": true},
+  "topology": {"kind": "fixed-length"},
+  "geometry": {"line_length": 3, "ds": 0.5, "initial": {"kind": "horizontal-x"}},
+  "environment": {"water": {"rho": 1025, "current": {"kind": "constant", "velocity": [0,0,0]}}},
+  "line": {"EA": 10000, "EI": 0.1, "mass_per_length": 0.5, "wet_weight_per_length": 1, "diameter": 0.05, "Ca_n": 1, "Ca_t": 0.25, "Cd_n": 1.2, "Cd_t": 0.05, "added_mass_enabled": true, "damping_per_length": 2},
+  "loads": {"nodal_forces": [
+    {"node": 6, "force": [25,0,0], "time_function": {"kind":"ramp","t0":0,"t1":0.25,"start_scale":0,"end_scale":1}},
+    {"node": 6, "force": [-25,0,0], "time_function": {"kind":"ramp","t0":5,"t1":10,"start_scale":0,"end_scale":1}}
+  ]},
+  "output": {"history_interval": 40}
+}

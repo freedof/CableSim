@@ -1,0 +1,5 @@
+{
+  "schema": 1, "id": "remesh-cable", "workflow_version": 1,
+  "steps": [{"id": "remesh", "operation": "mesh.remesh", "operation_version": 1, "bind": {"target": "input.target"}}],
+  "approval": "origin_page"
+}

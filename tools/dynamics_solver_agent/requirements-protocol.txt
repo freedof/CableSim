@@ -1,0 +1,2 @@
+# Optional F20-12b contract validation. The legacy planner does not import it.
+jsonschema>=4.18,<5

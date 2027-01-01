@@ -1,0 +1,105 @@
+name: freedof-cablesim-public
+
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME}-workbench:local
+  pull_policy: never
+  init: true
+  read_only: true
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=512m,mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: local
+    options: {max-size: "10m", max-file: "3"}
+
+x-config: &config
+  WORKBENCH_PORT: ${WORKBENCH_PORT:-8765}
+  CABLESIM_ADMIN: ${CABLESIM_ADMIN:-manager}
+  CABLESIM_ASSISTANT: ${CABLESIM_ASSISTANT:-0}
+
+services:
+  # Share one loopback interface. Only the proxy is reachable via the host.
+  edge:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    user: "10001:10001"
+    command: ["caddy","reverse-proxy","--from","http://:8080","--to","127.0.0.1:${WORKBENCH_PORT:-8765}"]
+    ports: ["127.0.0.1:${WORKBENCH_PORT:-8765}:8080"]
+    environment: {XDG_CONFIG_HOME: /tmp/config, XDG_DATA_HOME: /tmp/data}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    restart: unless-stopped
+  keys:
+    <<: *app
+    build:
+      context: .
+      target: workbench-${CABLESIM_ASSISTANT:-0}
+    network_mode: none
+    command: [seed]
+    volumes:
+      - mysql_config:/keys/mysql
+      - setup_config:/keys/install
+      - app_config:/keys/runtime
+  db:
+    image: mysql:8.0.46@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    network_mode: service:edge
+    depends_on:
+      edge: {condition: service_started}
+      keys: {condition: service_completed_successfully}
+    command: ["--bind-address=127.0.0.1","--mysqlx=0","--skip-name-resolve","--local-infile=0",
+              "--secure-file-priv=NULL","--character-set-server=utf8mb4","--collation-server=utf8mb4_bin"]
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /docker-entrypoint-initdb.d/root
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_DATABASE: cablesim
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Only keys may populate this volume. MySQL's empty root-owned directory
+      # would otherwise replace its owner when Compose creates the containers.
+      - type: volume
+        source: mysql_config
+        target: /docker-entrypoint-initdb.d
+        read_only: true
+        volume: {nocopy: true}
+    healthcheck:
+      test: ["CMD","mysqladmin","--protocol=tcp","--host=127.0.0.1","ping","--silent"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+    restart: unless-stopped
+    stop_grace_period: 90s
+  setup:
+    <<: *app
+    network_mode: service:edge
+    depends_on:
+      db: {condition: service_healthy}
+    environment: *config
+    volumes:
+      - app_data:/state
+      - setup_config:/keys/install
+    command: [init]
+  web:
+    <<: *app
+    network_mode: service:edge
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    environment: *config
+    volumes:
+      - app_data:/state
+      - app_config:/keys/runtime:ro
+    command: [start]
+    restart: unless-stopped
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD","python","/app/setup_cablesim.py","health"]
+      interval: 10s
+      start_period: 20s
+      timeout: 8s
+      retries: 6
+
+volumes:
+  mysql_data:
+  app_data:
+  mysql_config:
+  setup_config:
+  app_config:

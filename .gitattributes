@@ -1,0 +1,4 @@
+*.sh text eol=lf
+# These reference files are checked byte for byte.
+/work/dynamics_solver_cpp/cases/7b_config_equivalence/grid_slope.txt text eol=lf
+/work/dynamics_solver_cpp/cases/f18_wet_pair/three.md text eol=lf

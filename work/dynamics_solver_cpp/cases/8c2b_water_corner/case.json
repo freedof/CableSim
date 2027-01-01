@@ -1,0 +1,16 @@
+{
+  "time": {"dt": 0.00125, "t_end": 1.02, "max_steps": 10000},
+  "model": {"element": "der-axial", "integrator": "imex-axial"},
+  "geometry": {"line_length": 1.0, "ds": 0.5, "initial": {"kind": "horizontal-x"}},
+  "topology": {"kind": "payout-retrieval", "payout_retrieval": {
+    "speed": 0.25, "initial_first_edge_length": 0.5, "min_first_edge_length": 0.25,
+    "event_substepping_enabled": true, "material_transport_enabled": true,
+    "bidirectional_transport_enabled": true, "water_collinear_events_enabled": true,
+    "water_bent_release_enabled": true
+  }},
+  "line": {"mass_per_length": 0.5, "wet_weight_per_length": 1, "diameter": 0.05,
+           "added_mass_enabled": true, "Ca_n": 1.0, "Ca_t": 0.25,
+           "EA": 10000, "EI": 0, "Cd_n": 1.2, "Cd_t": 0.05, "damping_per_length": 0},
+  "loads": {"nodal_forces": [{"node": 2, "force": [2, 0, 0]}]},
+  "output": {"history_interval": 1}
+}

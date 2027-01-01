@@ -1,0 +1,16 @@
+{
+  "time": {"dt": 0.005, "t_end": 5.0},
+  "model": {"element": "der-axial", "integrator": "imex-axial"},
+  "geometry": {"line_length": 6.0, "ds": 0.5, "initial": {"kind": "horizontal-x"}},
+  "boundary": {"tow_point": {"motion": {"kind": "constant-velocity", "velocity": [-0.2,0,0]}}},
+  "topology": {"kind": "payout-retrieval", "payout_retrieval": {
+    "speed": 0.2, "min_first_edge_length": 0.04,
+    "fairlead_mesh": {"near_ds": 0.1, "radius": 2.0},
+    "material_transport_enabled": true, "bidirectional_transport_enabled": true,
+    "event_refinement_wave_periods": 0, "water_collinear_events_enabled": true
+  }},
+  "line": {"mass_per_length": 0.5, "wet_weight_per_length": 0, "diameter": 0.05,
+           "added_mass_enabled": true, "Ca_n": 1, "Ca_t": 0.25,
+           "EA": 10000, "EI": 0, "Cd_n": 0, "Cd_t": 0, "damping_per_length": 0},
+  "output": {"history_interval": 20}
+}

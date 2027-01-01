@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>湿缆收放 · 两种质量算法对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182f35;font:16px/1.55 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:24px 20px}
+h1{font-size:28px;margin:0}h2{font-size:21px;margin:24px 0 6px}h3{font-size:16px;margin:8px 0}
+section{border-top:1px solid #b7c4c4;margin-top:20px}p{margin:6px 0}.legend{display:flex;gap:18px;flex-wrap:wrap}
+.a{color:#00638a}.b{color:#a14206}.c{color:#68559a}button,select{font:inherit;padding:3px 7px}input[type=range]{width:100%;accent-color:#00638a}
+svg{display:block;width:100%;height:auto;background:#fafcfc}svg text{font:14px system-ui,sans-serif;fill:#37454a}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px;border-bottom:1px solid #dde5e5;font-variant-numeric:tabular-nums}a{color:#005e86}.scroll{overflow-x:auto}
+</style>
+<main><h1>湿缆收放：集中质量与一致质量</h1>
+<p>水平初始 3 m · 来流沿 +x，0.02 m/s · 末端沿 +x 牵引至 25 N · 湿重 1 N/m · 无海床</p>
+<p>0–5 s 放出 1.125 m，5–35 s 停缆，35–40 s 收回 1.125 m，40–70 s 再停缆。每组均放三点、收三点。</p>
+<div class="legend"><strong class="a">蓝实线：集中质量 · IMEX</strong><strong class="b">橙虚线：一致质量 · IMEX</strong>
+<label class="c"><input type="checkbox" id="extra">另显紫色点线：集中质量 · 原 Euler</label></div>
+<section><h2>同一时刻的缆形</h2><p>横向为 x，竖向为 z；单位 m，两轴等比例。此工况全部节点 y = 0。橙色间隙中可见蓝线时，两组缆形接近重合。</p>
+<svg id="shape" viewBox="0 0 900 160" role="img" aria-label="同步缆形"></svg>
+<button id="play">播放</button> <select id="jump"><option value="0">初始</option><option value="5">放完</option><option value="35">开始收缆</option><option value="40">收完</option><option value="70">末态</option><option value="-1">缆形相差最大</option></select>
+<strong id="read"></strong><input type="range" min="0" value="0" id="slider" aria-label="回放时刻">
+<p id="inspect"></p></section>
+<section><h2>缆口张力随时间变化</h2><p>读数取紧邻导缆口的第一条边，不是整缆最大张力。下图差值为“一致质量减集中质量”，两者均用 IMEX。</p>
+<label>时间窗口 <select id="window"><option value="0,70">全程 0–70 s</option><option value="0,5">放缆 0–5 s</option><option value="5,35">停缆 5–35 s</option><option value="35,40">收缆 35–40 s</option><option value="40,70">末段 40–70 s</option></select></label>
+<h3>缆口张力 (N)</h3><svg id="force" viewBox="0 0 900 210" role="img" aria-label="缆口张力曲线"></svg>
+<h3>两组张力之差 (N)</h3><svg id="diff" viewBox="0 0 900 166" role="img" aria-label="张力差曲线"></svg></section>
+<section><h2>同帧数值对照</h2><p id="stats"></p><div class="scroll"><table><thead><tr><th>组别</th><th>采样峰值 (N)</th><th>峰时 (s)</th><th>70 s 张力 (N)</th><th>70 s 最低点 z (m)</th></tr></thead><tbody id="tab"></tbody></table></div>
+<p>三个计算的名义步长均为 1.25 ms，事件附近自动细化；每 20 个接受步保存一帧。峰值取保存帧，不是连续时间精确极值。Euler 是积分器对照，不用于单独归因质量算法。</p>
+<p>输入配置：<a href="lumped/input.json">集中质量</a> · <a href="consistent/input.json">一致质量</a> · <a href="native-euler/input.json">原 Euler</a> · <a href="comparison.json">对比数据摘要</a></p></section></main>
+<script>
+const {t,d,delta,info}=/*DATA*/null, $=id=>document.getElementById(id), colors=['#00638a','#ab470b','#68559a'],dash=['','8 5','2 5'];
+const path=(pts,c,k=0)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2.2" stroke-dasharray="'+dash[k]+'" points="'+pts.join(' ')+'"/>';
+const text=(x,y,v)=>'<text x="'+x+'" y="'+y+'">'+v+'</text>';
+const line=(x,y,X,Y)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="#cbd6d6"/>';
+let timer, frame=0;const groups=()=>$('extra').checked?[0,1,2]:[0,1];
+function nearest(s){let lo=0,hi=t.length-1;while(lo<hi){let m=(lo+hi)>>1;if(t[m]<s)lo=m+1;else hi=m}return lo&&Math.abs(t[lo-1]-s)<Math.abs(t[lo]-s)?lo-1:lo}
+function show(i){frame=i;$('slider').value=i;$('read').textContent=t[i].toFixed(4)+' s';
+ const X=x=>52+x*193,Y=z=>43-z*193;let svg='';
+ for(let x=0;x<5;x++)svg+=line(X(x),31,X(x),137)+text(X(x)-5,22,x);
+ for(let z of [0,-.25,-.5])svg+=line(47,Y(z),867,Y(z))+text(0,Y(z)+5,z);
+ for(let g of groups())svg+=path(d[g].shape[i].map(p=>X(p[0])+','+Y(p[1])),colors[g],g);
+ $('shape').innerHTML=svg;const u=d[0].shape[i],v=d[1].shape[i];
+ const gap=Math.max(...u.map((p,j)=>Math.hypot(p[0]-v[j][0],p[1]-v[j][1])));
+ $('inspect').textContent='缆口张力：集中 '+d[0].tension[i].toFixed(4)+' N，一致 '+d[1].tension[i].toFixed(4)+' N；本帧同位置节点最大间距 '+(gap*1000).toFixed(3)+' mm。';}
+function chart(id,series,lo,hi){const diff=id==='diff',H=diff?166:210,A=nearest(lo),B=nearest(hi);
+ const values=series.map(s=>s.arr.slice(A,B+1)),mn=Math.min(...values.map(v=>Math.min(...v))),mx=Math.max(...values.map(v=>Math.max(...v)));
+ const span=Math.max(diff?.02:.5,mx-mn),low=mn-span*.08,high=mx+span*.08;
+ const X=x=>64+(x-lo)/(hi-lo)*817,Y=y=>H-30-(y-low)/(high-low)*(H-48);let svg='';
+ for(let i=0;i<=4;i++){let y=low+(high-low)*i/4;svg+=line(63,Y(y),881,Y(y))+text(2,Y(y)+5,y.toFixed(diff?2:1))}
+ for(let i=0;i<=5;i++){let x=lo+(hi-lo)*i/5;svg+=line(X(x),18,X(x),H-28)+text(X(x)-10,H-5,Number(x.toFixed(1))+' s')}
+ for(let x of [5,35,40])if(x>lo&&x<hi)svg+=line(X(x),8,X(x),H-27)+text(X(x)+3,15,x+' s');
+ series.forEach((s,j)=>{const pts=values[j].map((y,k)=>X(t[A+k]).toFixed(2)+','+Y(y).toFixed(2));svg+=path(pts,s.color,s.style)});
+ $(id).innerHTML=svg;$(id).onclick=e=>{const r=$(id).getBoundingClientRect(),f=((e.clientX-r.left)*900/r.width-64)/817;stop();show(nearest(lo+Math.min(1,Math.max(0,f))*(hi-lo)))};}
+function charts(){const [lo,hi]=$('window').value.split(',').map(Number);chart('force',groups().map(g=>({arr:d[g].tension,color:colors[g],style:g})),lo,hi);chart('diff',[{arr:delta,color:'#216952',style:0}],lo,hi)}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
+$('play').onclick=()=>{if(timer){stop();return}if(frame===t.length-1)show(0);$('play').textContent='暂停';timer=setInterval(()=>{show(nearest(Math.min(70,t[frame]+.10)));if(frame===t.length-1)stop()},40)};
+$('slider').max=t.length-1;$('slider').oninput=e=>{stop();show(+e.target.value)};$('jump').onchange=e=>{stop();show(nearest(+e.target.value<0?info.max_node_separation_mm[0]:+e.target.value))};
+$('window').onchange=charts;$('extra').onchange=()=>{charts();show(frame)};
+$('stats').textContent=info.samples+' 个对齐时刻内，主对照同节点最大间距 '+info.max_node_separation_mm[1].toFixed(3)+' mm（'+info.max_node_separation_mm[0]+' s）；同帧张力最大绝对差 '+Math.abs(info.max_tension_difference[1]).toFixed(4)+' N（'+info.max_tension_difference[0]+' s）。';
+$('tab').innerHTML=['集中质量 · IMEX','一致质量 · IMEX','集中质量 · Euler'].map((n,i)=>'<tr><td>'+n+'</td><td>'+info.peaks[i][1]+'</td><td>'+info.peaks[i][0]+'</td><td>'+info.final_tension[i]+'</td><td>'+info.final_min_z[i]+'</td></tr>').join('');
+charts();show(nearest(info.max_node_separation_mm[0]));
+</script></html>

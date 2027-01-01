@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@NAME@ · 二次曲线杆与 DER</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#203934;background:white;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1050px;margin:auto;padding:24px}header,section{border-bottom:1px solid #cedbd5;padding:18px 0}header{border-top:5px solid #24796d}
+h1{margin:4px 0;font-size:29px}h2{margin:0 0 9px;font-size:21px}h3{font-size:16px;margin:18px 0 2px}p{margin:6px 0}a{color:#145e91}
+.legend{background:white;border-bottom:1px solid #cdd8d4;padding:8px 0;position:sticky;top:0;z-index:1;display:flex;gap:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:30px;vertical-align:middle;border-top:3px solid #1163a0}.legend .q{border-top:3px dashed #b94a11}
+svg{display:block;width:100%;height:auto}svg text{fill:#476057;font:13px system-ui}.grid{stroke:#d7e1de;fill:none}.marker{stroke:#747981;fill:none;stroke-dasharray:3 4}
+polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}.DER{color:#1163a0;stroke:#1163a0;stroke-width:2.7}.rod{color:#b94a11;stroke:#b94a11;stroke-width:2;stroke-dasharray:7 3}
+.dot{stroke-dasharray:none;stroke-width:1.5}.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}
+.buttons{display:flex;flex-wrap:wrap;gap:8px}button,select{background:#f2f7f5;border:1px solid #9bb5ab;padding:5px 9px;border-radius:3px;color:#18584c;font:inherit;cursor:pointer}
+input{width:100%;accent-color:#21776c}table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{white-space:nowrap;text-align:right;padding:7px;border-bottom:1px solid #dce4e0}th{background:#f2f6f4}
+.scroll{overflow:auto}small,.muted{color:#50675f}#stamp{font-size:20px}@media(max-width:650px){main{padding:12px}h1{font-size:23px}.layout{grid-template-columns:1fr}.legend{position:static}}
+</style><main><header><small>F18 / 静水湿缆</small><h1>@NAME@：缆形、张力与附加水动能</h1>
+<p>初始 3 m，静水、无海床。@STROKE@ 末端水平牵引在 0–0.25 s 升至 25 N，5–10 s 降至零。</p>
+<p><b>读图结论：</b>@FINDING@ 不可据此断言两种离散中哪一个更接近实缆。</p></header>
+<div class="legend"><span><i></i> 蓝实线：带弯曲 DER</span><span><i class="q"></i> 橙虚线：二次曲线杆</span></div>
+<section><h2>实际缆形 · 同一时刻叠加</h2><div class="layout"><svg id="scene" viewBox="0 0 484 430" aria-label="等比例侧视缆形"><g id="axes"></g><polyline id="der" class="DER"/><polyline id="rod" class="rod"/><circle cx="65" cy="29" r="4" fill="#173d33"/></svg><div>
+<b id="stamp"></b><p id="stage"></p><input id="time" type="range" aria-label="时刻"><div class="buttons"><button id="play">播放</button><select id="pick" aria-label="冻结帧"><option value="">定位到事件帧</option></select></div>
+<p class="muted">两轴等比例，黑点为固定缆口。可选择同一时刻的“换网格前”和“换网格后”；肉眼看不出的变化见下方毫米级位移图。常规缆形间隔 0.25 s。</p></div></div></section>
+@BUDGET@
+<section><h2>全程时序</h2><p>上图为缆口轴向张力，下图为整缆附加水动能。DER 缆口读数为第一直边张力；二次杆是缆口处的点值，不是支座总反力。另在事件窗口比较距口 0–0.25 m 同一材料段的平均张力。</p>@FULL@</section>
+<section><h2>怎样读事件窗口</h2><p>竖虚线是换网格的准确时刻；空心点为之前，实心点为之后，中间没有经过时间。水动能指随缆加速的等效水质量所对应的动能，按材料速度、当地切线与方向附加质量积分，单位 J，不是水阻耗掉的能量。</p></section>
+@EVENTS@
+<section><h2>结果的适用范围</h2><p>网格名义长度 0.5 m，首跨最短 0.25 m；步长 0.3125 ms 并以 0.15625 ms 复核。静水湿重 1 N/m，EA = 10000 N、EI = 0.1 N·m²、压拉刚度比 0.1，法/切向附加质量系数 1 / 0.25。两组共用时间表、末端材料载荷和运动边界，不共用缆形或受力。</p>
+<p>二次杆按原曲线插结点，但子跨会重新计算应变；回收时固定两端及不受影响的控制点，拟合近端曲线并保持材料总动量，没有强制水动能守恒。DER 采用等张力拆边和现有 ≤2° 直接合边。这是一次验证，不是任意收放路线的验收。</p>
+<p><a href="base/input.json">共同工况</a> · <a href="base/events.csv">主步长事件前后原值</a> · <a href="half/events.csv">半步长事件前后原值</a> · <a href="base/history.csv">完整时序数据</a> · <a href="base/event_profile.csv">材料位置变化</a></p></section></main>
+<script>
+const F=@FRAMES@,stages=@STAGES@,extent=@EXTENT@,scale=345/extent,el=id=>document.getElementById(id),px=x=>65+scale*x,py=z=>29-scale*z;
+let axes="";for(let j=0;j<=Math.floor(extent);j++){let x=px(j),y=py(-j);axes+='<path class="grid" d="M40 '+y+' H439 M'+x+' 18 V389"/><text x="23" y="'+(y+5)+'">'+(-j)+'</text><text x="'+(x-3)+'" y="407">'+j+'</text>'}
+el("axes").innerHTML=axes+'<text x="8" y="17">z / m</text><text x="427" y="408">x / m</text>';el("time").max=F.length-1;
+const phase=p=>p==="before"?"换网格前":p==="after"?"换网格后":"常规帧";
+function show(i){const [t,p,a,b]=F[i];el("time").value=i;el("stamp").textContent=t.toFixed(3)+" s · "+phase(p);el("stage").textContent=t<stages[0]?"固定长度":t<stages[1]?"放缆中":t<stages[2]?"停缆":t<stages[3]?"收缆中":"往返结束";
+for(const [id,pts] of [["der",a],["rod",b]])el(id).setAttribute("points",pts.map(q=>px(q[0])+","+py(q[1])).join(" "));}
+let timer=null;function stop(){clearInterval(timer);timer=null;el("play").textContent="播放"}
+F.forEach(([t,p],i)=>{if(p!=="step")el("pick").add(new Option(t.toFixed(3)+" s · "+phase(p),i))});
+el("pick").onchange=e=>{if(e.target.value!==""){stop();show(+e.target.value);e.target.value=""}};
+el("time").oninput=e=>{stop();show(+e.target.value)};el("play").onclick=()=>{if(timer)return stop();if(+el("time").value===F.length-1)show(0);
+el("play").textContent="暂停";timer=setInterval(()=>{let i=+el("time").value+1;show(i);if(i===F.length-1)stop()},60)};show(F.findIndex(f=>f[0]>=15));
+</script></html>

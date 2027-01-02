@@ -102,9 +102,10 @@ def execute(exe, folder, item, task, timeout):
             args.extend(["--contact-geometry", "surface"])
         if normal.get("basis") == "per-reference-length":
             args.extend(["--contact-basis", "per-reference-length"])
-        static = config.get("initialization", {}).get("mode") == "static"
+        from .equilibrium import STATIC_MODES, supported
+        mode = config.get("initialization", {}).get("mode")
+        static = mode in STATIC_MODES
         if static:
-            from .equilibrium import supported
             if not supported(exe):
                 raise ValueError("当前求解器不支持静力平衡，未按给定缆形替代计算")
             args.append("--require-static")
@@ -141,7 +142,7 @@ def execute(exe, folder, item, task, timeout):
             error = f"运行超过 {timeout} 秒，已停止"
         else:
             result = read(out / "summary.json", {})
-            if static and not code and result.get("initialization", {}).get("mode") != "static":
+            if static and not code and result.get("initialization", {}).get("mode") != mode:
                 raise ValueError("求解器缺少静力平衡诊断，结果未通过核对")
             if not code and result.get("completed") is not False:
                 status = "completed"

@@ -54,9 +54,9 @@ test("contact basis: switch units without reinterpreting previous values", () =>
   const back = ctx.previewInput(next,paths({basis:"per-node",stiffness:3000})).config;
   assert.deepEqual(copy(back.contact.normal), {basis:"per-node", stiffness:3000});
 });
-test("static start checks the fairlead speed, bed history and bending route", () => {
+for (const mode of ["static","static-still-water"]) test(mode+" checks the fairlead speed, bed history and bending route", () => {
   const c=ctx.createCase("fixed");
-  c.initialization={mode:"static"};
+  c.initialization={mode};
   c.model={element:"der-axial",integrator:"imex-axial"};
   c.environment.seabed={enabled:true,grid_path:"terrain.dat"};
   c.contact={normal:{stiffness:3000,damping:0}};

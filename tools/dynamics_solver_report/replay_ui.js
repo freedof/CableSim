@@ -83,6 +83,7 @@ function timeTicks(lo,hi,width){
   return ticks;
 }
 // Set the SVG viewBox to its rendered width so tick labels remain readable on phones.
+const staticStart=['static','static-still-water'].includes(s.initialization?.mode);
 function plot(el,sets,unit,xUnit,now=null,domain=null){
   const W=Math.max(240,el.clientWidth||400),H=el.clientHeight||190,L=52,R=28,T=20,B=32;
   const eventPoints=origin && P.event?[sets[0].points[preIdx],sets[0].points[preIdx+1]]:[];
@@ -97,7 +98,7 @@ function plot(el,sets,unit,xUnit,now=null,domain=null){
   const X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=y=>H-B-(y-y0)/(y1-y0)*(H-B-T);
   const txt=(x,y,s,anchor='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="11" fill="#556971">'+safe(s)+'</text>';
   let g=txt(3,13,unit)+txt(W-R,H-1,xUnit,'end');
-  const digits=timeTrace && s.initialization?.mode==='static' && y1-y0<.01*Math.abs(y1)?5:3;
+  const digits=timeTrace && staticStart && y1-y0<.01*Math.abs(y1)?5:3;
   for(let i=0;i<=3;i++){const y=y0+(y1-y0)*i/3;g+='<path d="M'+L+' '+Y(y)+'H'+(W-R)+'" stroke="#dce5e4"/>'+txt(L-5,Y(y)+3,Number(y.toPrecision(digits)),'end');}
   if(timeTrace){
     for(const [x,label] of timeTicks(x0,x1,W-L-R))g+='<path d="M'+X(x)+' '+T+'V'+(H-B)+'" stroke="#edf1f2"/>'+txt(X(x),H-16,label,'middle');
@@ -154,11 +155,11 @@ function readFrame(){
     rows.push([bend[0].name,number(bend[0].points[i].y)+' N']);
   }
   rows.push(['节点数',f.line.length],['末端高程',number(f.line.at(-1)?.z)+' m']);
-  if(s.initialization?.mode==='static' && f.time===0 && Array.isArray(s.initialization.support_reaction_N))
+  if(staticStart && f.time===0 && Array.isArray(s.initialization.support_reaction_N))
     rows.push(['初始支反力大小',number(Math.hypot(...s.initialization.support_reaction_N))+' N']);
   $('metrics').innerHTML=rows.map(([k,v])=>'<div><small>'+k+'</small><strong>'+safe(v)+'</strong></div>').join('');
   $('materialReadout').textContent=P.material?(band?'远段：初始距口 0.25–0.75 m。':('近口段：初始距口 '+(P.action==='merge'?'0.005':'0')+'–0.25 m。'))+'两条曲线跟踪相同材料，取已保存帧。':'缆口读数取当前首条单元，不代表全缆平均张力。';
-  if(s.initialization?.mode==='static' && f.time===0 && !P.material)
+  if(staticStart && f.time===0 && !P.material)
     $('materialReadout').textContent='首边张力取第一段的轴向内力；支反力还计入固定节点本身承受的外载。';
   $('prev').disabled=i===0;$('next').disabled=i===frames.length-1;
 }

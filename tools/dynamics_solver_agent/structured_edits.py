@@ -18,7 +18,7 @@ HELP = {
           '参数 {"changes":{"字段路径":数值或枚举}}。绝对值换算到所列单位。'
           '追问中未重新点名字段而沿用刚才的参数时，字段路径仅填 last，例如 {"changes":{"last":{"scale":2}}}。'
           '只改当前表单已开放字段，不启用控制器、摩擦或其他模式。收放基准速度不是来流速度。'
-          '用户明确要求时可将起算方式改为 static（先求静力平衡）或 given（按给定缆形启动），切换后再调静力容差。这不会运行求解器。'
+          '起算方式仅在用户明确要求时更改。static 按工况来流求静力平衡；static-still-water 先求静水平衡再加载原来流，不修改流速；given 按给定缆形启动。切换后再调静力容差。这不会运行求解器。'
           '字段：' + "，".join((planner.FORM_FIELDS[k][0]+"=" if k in planner.FORM_FIELDS else "")+
                               k+" ("+str(v)+")" for k,v in planner.PARAMETERS.items()),
     SAVE: '仅在要求保留原件并新增一份工况时使用。改变当前工况的名字用 case.rename。仅需新名称 name，不含引号，原稿其它参数自动沿用。'

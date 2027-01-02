@@ -20,11 +20,12 @@ NUMBER = dict(type="number")
 INDEX = dict(type="integer", minimum=0)
 VECTOR = dict(type="array", items=NUMBER, minItems=3, maxItems=3)
 STARTUP = "initialization.mode"
+START_MODES = ["given", "static", "static-still-water"]
 PARAMS = NUMBERS + (STARTUP, "initialization.max_iterations", "initialization.force_tolerance_N",
     "initialization.position_tolerance_m",
     "line.EI", "line.Cd_n", "line.Cd_t", "line.Ca_n", "line.Ca_t") + VECTORS
 CHANGE = obj(["path", "value"], path=dict(type="string", enum=list(PARAMS)),
-             value=dict(anyOf=[NUMBER, VECTOR, dict(type="string", enum=["given","static"])]))
+             value=dict(anyOf=[NUMBER, VECTOR, dict(type="string", enum=START_MODES)]))
 TARGET = obj(["kind"], kind=dict(enum=["tip", "head", "node", "material"]), node=INDEX, s=NUMBER)
 POLICY = obj(["kind"], kind=dict(enum=["uniform", "local", "graded", "curvature"]),
              start=NUMBER, end=NUMBER, fine=NUMBER, threshold=NUMBER, breaks=dict(type="array", items=NUMBER))
@@ -37,7 +38,7 @@ TOOLS = [
     tool("propose_page_edit", "修改工作台页面草稿参数。只列本轮明确要改的项，不重复提交原值、默认值或建议值。SI 单位，速度和位置用 XYZ 数组。"
          "本轮明确的多个参数应一次完整提议，包括中文数词，按各自单位换算。水动力和求解设置可一起改，时间、步长、步数须有本轮数值和单位。"
          "用户指定修改项数时逐项核对，缺项先追问，不可删项重试或凑数。"
-         "用户明确指定起算方式时，先列 initialization.mode：static 先求静力平衡，given 按给定缆形启动。仅改设置，不执行预览。"
+         "仅在用户明确指定起算方式时，先列 initialization.mode：static 按工况来流求静力平衡；static-still-water 先求静水平衡再加载原来流，勿改流速；given 按给定缆形启动。仅改设置，不执行预览。"
          "多参数可同时改均匀网格 geometry.ds。复杂重划和载荷重绑用 propose_page_mesh。不可保存或计算。", ["changes"],
          changes=dict(type="array", minItems=1, maxItems=len(PARAMS), items=CHANGE)),
     tool("propose_page_mesh", "重划当前页面草稿网格并重绑载荷。" + modeling.FORMATS["mesh.remesh"],
@@ -118,7 +119,7 @@ def _command(name, args, page):
             if key in VECTORS:
                 modeling.vector(value)
             elif key == STARTUP:
-                modeling.require(value in ("given", "static"))
+                modeling.require(value in START_MODES)
             elif key == "initialization.max_iterations":
                 modeling.require(type(value) is int and 1 <= value <= 10000)
             elif key in ("time.max_steps", "output.history_interval"):
@@ -207,7 +208,7 @@ def check_edit_source(bridge, rows):
         return
     current = bridge.page.get("unsaved_parameters", bridge.page.get("saved_parameters", {}))
     for row in rows:
-        if row["path"] == STARTUP and row["value"] in ("given", "static"):
+        if row["path"] == STARTUP and row["value"] in START_MODES:
             continue
         value, base = row["value"], current.get(row["path"])
         # Zeroing, reversal and relative half/double need no literal number.

@@ -131,8 +131,8 @@ function inputGroups(c) {
       add("loads", title, items, slot("add", {path, title}));
     }
   }
-  if (!dry) add("time", "初始状态", f("initialization.mode"),
-    c.initialization?.mode==="static" && many("initialization","max_iterations force_tolerance_N position_tolerance_m"));
+  if (!dry) add("time", "初始状态", f("initialization.mode", {wide: true}),
+    isStaticStart(c.initialization?.mode) && many("initialization","max_iterations force_tolerance_N position_tolerance_m"));
   add("time", "时间推进", f("time.dt"), f("time.t_end", {id: "tEnd"}),
     dry ? many("time", "max_iterations raw_tolerance_ms2 max_retry_halvings relax_reversals") : f("time.max_steps"),
     dry && c.time?.relax_reversals && f("time.reversal_weight"), slot("steps"));

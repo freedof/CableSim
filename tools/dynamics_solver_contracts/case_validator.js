@@ -286,12 +286,13 @@ function validateSolverCase(c, unsupportedFields = null) {
     if (density) need("contact.normal.stiffness_per_length", normalK > 0, "单位长度法向刚度必须大于 0");
     if (Object.hasOwn(c,"initialization")) {
       const init=c.initialization, key="initialization.mode";
-      need(key, ["given","static"].includes(init.mode), "请选择起算方式");
+      const equilibrium=isStaticStart(init.mode);
+      need(key, init.mode==="given" || equilibrium, "请选择起算方式");
       for (const name of Object.keys(init)) {
-        if (name!=="mode" && (init.mode!=="static" || !Object.hasOwn(defaults.initialization,name)))
+        if (name!=="mode" && (!equilibrium || !Object.hasOwn(defaults.initialization,name)))
           err("initialization."+name,"不支持此初始化参数或未选择静力平衡");
       }
-      if (init.mode==="static") {
+      if (equilibrium) {
         const limit=val(c,"initialization.max_iterations");
         need("initialization.max_iterations",limit>=1 && limit<=10000,"静力迭代上限应为 1 至 10000");
         for (const name of ["force_tolerance_N","position_tolerance_m"])

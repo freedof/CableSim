@@ -12,6 +12,7 @@ import threading
 from . import storage
 
 _SLOTS = threading.BoundedSemaphore(2)
+STATIC_MODES = ("static", "static-still-water")
 _FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 _UNAVAILABLE = "当前求解器不支持静力平衡预览，请更新求解器。未执行计算。"
 
@@ -42,11 +43,11 @@ def _rows(path, columns):
         return result
 
 
-def _result(out):
+def _result(out, mode):
     summary = storage.read(out / "summary.json")
     stats = summary.get("initialization", {})
     if (summary.get("run_status") != "preview_ready" or summary.get("completed") is not False or summary.get("step_count") != 0 or
-            summary.get("final_time") != 0 or stats.get("mode") != "static"):
+            summary.get("final_time") != 0 or stats.get("mode") != mode):
         raise ValueError("未获得独立的第 0 帧静力平衡结果")
     rod = (out / "shape.csv").is_file()
     if rod:
@@ -85,7 +86,8 @@ def preview(exe, config, files=None):
             storage.check_asset(key, raw)
             assets[key] = raw
         storage.validate(config, files=files)
-        if config.get("initialization", {}).get("mode") != "static":
+        mode = config.get("initialization", {}).get("mode")
+        if mode not in STATIC_MODES:
             raise ValueError("请先选择静力平衡")
         g = config.get("geometry", {})
         initial = g.get("initial", {})
@@ -120,7 +122,7 @@ def preview(exe, config, files=None):
             if proc.returncode:
                 detail = proc.stderr.decode("utf8", "replace").strip()[:500].replace(str(root), ".")
                 raise ValueError("静力平衡未完成，未启动动态计算。"+detail)
-            return _result(root / "frame")
+            return _result(root / "frame", mode)
     except subprocess.TimeoutExpired as exc:
         raise ValueError("静力预览超过 15 秒，已停止，未启动动态计算") from exc
     finally:

@@ -91,6 +91,9 @@ function base(c) {
 function route(c) {
   return base(c) !== "quadratic-rod" ? "line" : c.topology?.kind === "fixed-length" ? "wet" : "dry";
 }
+function isStaticStart(mode) {
+  return mode === "static" || mode === "static-still-water";
+}
 function bilinear(c) {
   return String(c.model?.element).endsWith("-bilinear");
 }
@@ -746,7 +749,7 @@ const fields = {
     "直",
     "仅 P.speed_time_function，至少两对有限数，时间严格递增；区间外维持首末倍率。外载荷不接受此类型。",
   ],
-  "initialization.mode": ["起算方式", "选项", "直湿", "默认按给定缆形启动。静力平衡限定长缆、导缆口从静止起动。网格海床限无摩擦；平床摩擦以初始触床点为粘着位置，超出静摩擦上限时不启动。湿二次杆限固定拖点、静水、无海床。"],
+  "initialization.mode": ["起算方式", "选项", "直湿", "默认使用给定缆形。静水平衡只在求初态时忽略来流，动力计算从第 0 秒施加设定来流。工况平衡则从开始就计入来流。两者均限定长缆、导缆口从静止起动。网格海床限无摩擦；平床摩擦以初始触床点为粘着位置，超出静摩擦上限时不启动。湿二次杆限固定拖点、静水、无海床。"],
   "initialization.max_iterations": ["静力迭代上限", "整数", "直湿", "仅静力平衡，默认 100，允许 1 至 10000。不是每个时间步的迭代上限。"],
   "initialization.force_tolerance_N": ["残力容差", "N", "直湿", "仅静力平衡，默认 1e-7 N，须为正。限制自由点最大不平衡力与全缆合力误差。"],
   "initialization.position_tolerance_m": ["位移容差", "m", "直湿", "仅静力平衡，默认 1e-9 m，须为正。限制最后一轮最大位置改变量。"],
@@ -814,7 +817,7 @@ const fields = {
 const enums = {
   "contact.normal.geometry": {centerline:"中心线（兼容）",surface:"缆索外表面（计入半径）"},
   "contact.normal.basis": {"per-node":"按节点（兼容）","per-reference-length":"按单位参考长度"},
-  "initialization.mode": {given:"按给定缆形启动", static:"先求静力平衡"},
+  "initialization.mode": {given:"按给定缆形启动", static:"按工况来流求静力平衡", "static-still-water":"先求静水平衡，再施加来流"},
   "model.integrator": { "semi-implicit-euler": "半隐式 Euler", "imex-axial": "IMEX 轴向" },
   "model.compression": { "tension-only": "只受拉", linear: "线性受压" },
   "model.mass_discretization": { lumped: "集中质量", consistent: "一致质量" },

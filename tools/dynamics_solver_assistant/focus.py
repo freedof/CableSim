@@ -5,13 +5,13 @@ from dynamics_solver_agent import experience, parameter_dictionary
 from dynamics_solver_backend.storage import checked_id
 
 from .modeling import digest
-from .page_tools import editor_info
+from .page_tools import START_MODES, editor_info
 from .workbench_mcp import PARAMETERS, parameter, select, straight_geometry
 
 
 _ELEMENTS = ("centerline-lumped", "der-axial", "der-axial-bending", "quadratic-rod")
 _ENUMS = {
-    "initialization.mode": ["given", "static"],
+    "initialization.mode": START_MODES,
     "model.element": [e+s for e in _ELEMENTS for s in ("", "-bilinear")],
     "geometry.initial.kind": ["horizontal-x", "vertical-down", "polyline", "greville-samples", "xyz", "endpoints"],
     "model.integrator": ["imex-axial", "semi-implicit-euler"],

@@ -4,7 +4,7 @@ const EquilibriumView = (() => {
   const num = v => Number(v.toPrecision(6)).toString();
   const sci = v => v === 0 ? "0" : v.toExponential(2);
   function panel(c) {
-    if (c.initialization?.mode!=="static") return "";
+    if (!isStaticStart(c.initialization?.mode)) return "";
     return '<div class="equilibrium"><button type="button" class="border">'+icon("Activity")+
       '预览静力平衡</button><div role="status" aria-live="polite"></div></div>';
   }

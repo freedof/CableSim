@@ -29,7 +29,7 @@ KIND = edit_quantities.KIND
 # Mentioning one input is not permission to change a different physical field.
 FIELDS = {
     **{path: re.escape(label) for path,(label,_) in FORM_FIELDS.items()},
-    "initialization.mode": r"起算方式|静力平衡|按给定缆形启动",
+    "initialization.mode": r"起算方式|静力平衡|静水平衡|静水初始化|按给定缆形启动",
     CONTROL+"max_speed": r"(?<!加)速度上限",
     "model.bending_coordinates": r"切线计算|弯曲坐标",
     PAYOUT+"min_first_edge_length": r"首边最小长度|最小首边长度",

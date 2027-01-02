@@ -314,9 +314,9 @@ def make_checks(case: dict[str, Any], summary: dict[str, Any], line: list[dict[s
         checks.append({"name": name, "passed": bool(passed), "detail": detail})
 
     add("required files", True, "case.json, summary.json, line.csv, edges.csv found")
-    if isinstance(case.get("initialization"), dict) and case["initialization"].get("mode") == "static":
+    if isinstance(case.get("initialization"), dict) and case["initialization"].get("mode") in ("static", "static-still-water"):
         limits, stats = case["initialization"], summary.get("initialization", {})
-        passed = (stats.get("mode") == "static"
+        passed = (stats.get("mode") == limits["mode"]
                   and stats.get("max_residual_N", math.inf) <= limits.get("force_tolerance_N", 1e-7)
                   and stats.get("balance_error_N", math.inf) <= limits.get("force_tolerance_N", 1e-7)
                   and stats.get("max_update_m", math.inf) <= limits.get("position_tolerance_m", 1e-9))
@@ -450,9 +450,11 @@ def render_html(input_dir: Path, case: dict[str, Any], summary: dict[str, Any], 
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     opts = presentation or {}
     note = input_dir.name
-    if summary.get("initialization", {}).get("mode") == "static":
+    mode = summary.get("initialization", {}).get("mode")
+    if mode in ("static", "static-still-water"):
         speed = math.hypot(*case["current_velocity"])
-        note = f"静力平衡启动 · 来流 {speed:g} m/s · 标称缆长 {case['line_length']:g} m · 网格 {case['ds']:g} m"
+        start = "静水平衡后加载" if mode == "static-still-water" else "静力平衡启动"
+        note = f"{start} · 来流 {speed:g} m/s · 标称缆长 {case['line_length']:g} m · 网格 {case['ds']:g} m"
     script = "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in ("replay_scene.js", "replay_ui.js"))
     return ((ASSETS / "replay.html").read_text(encoding="utf-8")
             .replace("__TITLE__", html.escape(opts.get("title", "freedof CableSim · 算例报告")))

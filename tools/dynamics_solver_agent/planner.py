@@ -30,7 +30,7 @@ def _trace_request(diagnostic):
 PAYOUT = "topology.payout_retrieval."
 CONTROL = PAYOUT + "tension_control."
 FORM_FIELDS = {
-    "initialization.mode": ("起算方式", ("given","static")),
+    "initialization.mode": ("起算方式", ("given","static","static-still-water")),
     "initialization.max_iterations": ("静力迭代上限", "integer"),
     "initialization.force_tolerance_N": ("残力容差", "N"),
     "initialization.position_tolerance_m": ("位移容差", "m"),

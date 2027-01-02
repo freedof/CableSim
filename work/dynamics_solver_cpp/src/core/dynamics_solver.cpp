@@ -25,6 +25,23 @@ namespace dynamics_solver {
 
 namespace {
 
+// Keep the actual bed and its local normals. Only the equilibrium solve
+// samples zero flow; the first dynamic step uses the original environment.
+class StillWaterView final : public EnvironmentField {
+public:
+    explicit StillWaterView(const EnvironmentField& field) : field_(field) {}
+    EnvironmentSample sample(const Vec3& x, double t) const override {
+        auto s = field_.sample(x, t);
+        s.current_velocity = {};
+        s.current_acceleration = {};
+        return s;
+    }
+    std::optional<Vec3> uniformSteadyCurrent() const override { return Vec3{}; }
+    std::optional<double> constantFlatBedHeight() const override { return field_.constantFlatBedHeight(); }
+private:
+    const EnvironmentField& field_;
+};
+
 // Check the candidate before accepting the step. A finite component can still
 // overflow the norm used by the force models and the result writer.
 bool finiteValue(double x) { return std::isfinite(x); }
@@ -519,7 +536,10 @@ DynamicsSolver::DynamicsSolver(
             if (!state_.active[i] || bool(state_.constrained[i]) != (i == 0))
                 throw std::invalid_argument("static equilibrium requires one constrained tow point");
         property_field_->updateEdgeProperties(cfg_, state_);
-        anchors.capture(cfg_, state_, *environment_);
+        const StillWaterView still(*environment_);
+        const EnvironmentField& initial_env = cfg_.initialization.still_water
+            ? static_cast<const EnvironmentField&>(still) : *environment_;
+        anchors.capture(cfg_, state_, initial_env);
         SimulationState trial = state_;
         auto evaluate = [&](const std::vector<Vec3>& x) {
             trial.position = x;
@@ -529,7 +549,7 @@ DynamicsSolver::DynamicsSolver(
                 if (!(length > 1e-12)) throw std::out_of_range("static equilibrium: degenerate edge");
             ForceBuffer forces;
             forces.resize(trial.nodeCount());
-            force_assembler_.addForces(cfg_, trial, *environment_, forces);
+            force_assembler_.addForces(cfg_, trial, initial_env, forces);
             StaticForces result;
             result.external = forces.values;
             internal_model_->addExplicitInternalForces(cfg_, trial, forces);

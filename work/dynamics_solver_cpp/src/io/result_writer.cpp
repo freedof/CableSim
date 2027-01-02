@@ -395,9 +395,9 @@ const char* toString(TopologyMode value) {
 }
 }  // namespace
 
-void writeEquilibriumJson(std::ostream& out, const EquilibriumDiagnostics& d) {
+void writeEquilibriumJson(std::ostream& out, const EquilibriumDiagnostics& d, const StaticInitialization& settings) {
     const auto previous = out.precision(std::numeric_limits<double>::max_digits10);
-    out << "{\"mode\":\"static\",\"iterations\":" << d.iterations
+    out << "{\"mode\":\"" << settings.mode() << "\",\"iterations\":" << d.iterations
         << ",\"worst_dof\":" << d.worst_dof << ",\"max_residual_N\":" << d.max_residual_N
         << ",\"balance_error_N\":" << d.balance_error_N << ",\"max_update_m\":" << d.max_update_m
         << ",\"support_reaction_N\":";
@@ -412,7 +412,7 @@ void writeCaseJson(const std::filesystem::path& path, const SolverCase& cfg) {
     if (cfg.initialization.enabled) {
         const auto& settings = cfg.initialization;
         const auto previous = out.precision(std::numeric_limits<double>::max_digits10);
-        out << "  \"initialization\": {\"mode\":\"static\",\"max_iterations\":" << settings.max_iterations
+        out << "  \"initialization\": {\"mode\":\"" << settings.mode() << "\",\"max_iterations\":" << settings.max_iterations
             << ",\"force_tolerance_N\":" << settings.force_tolerance_N
             << ",\"position_tolerance_m\":" << settings.position_tolerance_m << "},\n";
         out.precision(previous);
@@ -673,7 +673,7 @@ void writeSummaryJson(
     out << "  \"step_count\": " << diagnostics.step_count << ",\n";
     if (cfg.initialization.enabled) {
         out << "  \"initialization\": ";
-        writeEquilibriumJson(out, diagnostics.equilibrium);
+        writeEquilibriumJson(out, diagnostics.equilibrium, cfg.initialization);
         out << ",\n";
     }
     out << "  \"final_time\": " << state.time << ",\n";

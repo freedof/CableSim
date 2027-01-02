@@ -13,7 +13,7 @@ void writeMaterialHistoryHeader(std::ostream& out);
 void writeMaterialHistoryValues(std::ostream& out, const SolverDiagnostics& diagnostics);
 
 void writeCaseJson(const std::filesystem::path& path, const SolverCase& cfg);
-void writeEquilibriumJson(std::ostream& out, const EquilibriumDiagnostics& d);
+void writeEquilibriumJson(std::ostream& out, const EquilibriumDiagnostics& d, const StaticInitialization& settings);
 
 void writeLineCsv(const std::filesystem::path& path, const SimulationState& state, bool include_node_ids = false);
 

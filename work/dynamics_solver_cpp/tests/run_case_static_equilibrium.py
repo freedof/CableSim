@@ -50,10 +50,12 @@ def run(root, label, cfg, reject=None):
     check(result.returncode == 0, (label, result.stderr))
     status = json.loads((out/"summary.json").read_bytes())
     check(status["completed"] and status["step_count"] == 400, status)
-    if cfg.get("initialization", {}).get("mode") != "static":
+    mode = cfg.get("initialization", {}).get("mode", "given")
+    if mode == "given":
         check("initialization" not in status, status)
         return
     d = status["initialization"]
+    check(d["mode"] == mode, (label, mode, d))
     check(0 <= d["iterations"] <= 100 and d["max_update_m"] <= 1e-9, d)
     check(max(d["max_residual_N"], d["balance_error_N"]) <= 1e-7, d)
     return d["support_reaction_N"]
@@ -135,6 +137,53 @@ def test_flow(root):
         near(float(points[-1]["y"]), -2.0196231172382)
         near(float(points[-1]["z"]), -12.218854754504)
         near(float(edges[0]["tension"]), 2.38679879955)
+
+
+def test_static_still_water(root):
+    c = config()
+    c["geometry"].update(line_length=10., ds=.5)
+    c["line"].update(mass_per_length=1., damping_per_length=1.)
+    current = c["environment"]["water"]["current"]["velocity"]
+
+    # Ordinary static equilibrium with no flow is the frame-zero reference.
+    near(run(root, "static-calm", c)[2], 10.)
+    points, edges = verify_hold(root/"static-calm")
+    check(len(points) == 21 and len(edges) == 20, "10 m mesh")
+    near(float(points[-1]["z"])-float(points[0]["z"]), -10.005)
+    for edge in edges:
+        near(float(edge["tension"]), 10.-float(edge["s_mid"]))
+
+    c["initialization"]["mode"] = "static-still-water"
+    for label, speed in (("still-start-calm", 0.), ("still-start-flow", .5)):
+        current[0] = speed
+        reaction = run(root, label, c)
+        near(reaction[0], 0.)
+        near(reaction[2], 10.)
+        saved = json.loads((root/label/"case.json").read_bytes())
+        check(saved["initialization"]["mode"] == "static-still-water", label)
+        check(saved["current_velocity"] == current, label)
+        if speed == 0.:
+            initial, initial_edges = verify_hold(root/label)
+        else:
+            nodes = rows(root/label, "nodes_history.csv")
+            initial = [p for p in nodes if float(p["time"]) == 0.]
+            initial_edges = [e for e in rows(root/label, "edges_history.csv") if float(e["time"]) == 0.]
+            tip = nodes[-1]
+            near(float(tip["time"]), .05)
+            check(float(tip["x"]) > 1e-4 and float(tip["vx"]) > 0., ("no current response", tip))
+        check(len(initial) == len(points) and len(initial_edges) == len(edges), label)
+        for p, ref in zip(initial, points):
+            for key in ("x", "y", "z", "vx", "vy", "vz"):
+                near(float(p[key]), float(ref[key]), 1e-8)
+        for e, ref in zip(initial_edges, edges):
+            near(float(e["tension"]), float(ref["tension"]))
+
+    # With the same current, ordinary static must already be deflected at t=0.
+    c["initialization"]["mode"] = "static"
+    current[0] = .5
+    reaction = run(root, "static-flow", c)
+    points, _ = verify_hold(root/"static-flow")
+    check(reaction[0] < 0. and float(points[-1]["x"]) > 1., "static ignored current")
 
 
 def test_boundary(root):
@@ -429,7 +478,8 @@ def test_guards(root):
 
 if __name__ == "__main__":
     with TemporaryDirectory() as temp:
-        for test in (test_models, test_preview, test_flow, test_boundary, test_grid, test_static_friction,
-                     test_combined_loads, test_start_motion, test_prestress, test_guards):
+        for test in (test_models, test_preview, test_flow, test_static_still_water, test_boundary,
+                     test_grid, test_static_friction, test_combined_loads, test_start_motion,
+                     test_prestress, test_guards):
             test(Path(temp))
             print("PASS", test.__name__)

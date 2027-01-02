@@ -951,9 +951,10 @@ void applyCaseConfig(const std::filesystem::path& config_path, const JsonValue& 
         settings = {};
         const auto& fields = requireObject(*init, "initialization").object_items;
         const auto mode = jsonString(requireMember(*init, "mode", "initialization"), "initialization.mode");
-        if (mode != "given" && mode != "static")
-            throw std::invalid_argument("initialization.mode must be given or static");
-        settings.enabled = mode == "static";
+        if (mode != "given" && mode != "static" && mode != "static-still-water")
+            throw std::invalid_argument("initialization.mode must be given, static or static-still-water");
+        settings.enabled = mode != "given";
+        settings.still_water = mode == "static-still-water";
         for (const auto& field : fields) {
             if (field.first == "mode") continue;
             if (!settings.enabled || (field.first != "max_iterations" && field.first != "force_tolerance_N"

@@ -34,12 +34,13 @@ void runFixedWetRod(const SolverCase& c,bool bilinear,RodAxialStrain strain_rule
     ConstantEnvironmentField env(c.current_velocity);
     EquilibriumDiagnostics equilibrium;
     if (c.initialization.enabled) {
+        const ConstantEnvironmentField initial_env(c.initialization.still_water ? Vec3{} : c.current_velocity);
         auto trial = rod;
         auto controls = rod.controlPositions();
         auto evaluate = [&](const std::vector<Vec3>& x) {
             trial.restoreControls(x, vel);
             StaticForces f;
-            f.external = ForceAssembler::assembleFixedRod(trial, c, env, 0.).forces;
+            f.external = ForceAssembler::assembleFixedRod(trial, c, initial_env, 0.).forces;
             f.total = trial.internalForces();
             for (std::size_t i = 0; i < x.size(); ++i) f.total[i] += f.external[i];
             return f;
@@ -77,7 +78,7 @@ void runFixedWetRod(const SolverCase& c,bool bilinear,RodAxialStrain strain_rule
         <<",\"spans\":"<<line.edgeCount()<<",\"payout_node_release_count\":0,\"payout_node_retrieval_count\":0";
         if (c.initialization.enabled) {
             f << ",\"initialization\":";
-            writeEquilibriumJson(f, equilibrium);
+            writeEquilibriumJson(f, equilibrium, c.initialization);
         }
         if(l.axial_curve)f<<",\"axial_energy_J\":"<<rod.integrate(rod.cuts().front(),rod.cuts().back()).axial
                           <<",\"run_message\":"<<std::quoted(message);

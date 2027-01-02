@@ -195,6 +195,11 @@ struct StaticInitialization {
     int max_iterations = 100;
     double force_tolerance_N = 1e-7;
     double position_tolerance_m = 1e-9;
+    bool still_water = false;
+
+    const char* mode() const {
+        return !enabled ? "given" : (still_water ? "static-still-water" : "static");
+    }
 };
 
 struct SolverCase {
